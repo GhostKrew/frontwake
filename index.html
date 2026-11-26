@@ -1085,6 +1085,19 @@ function botBuild(b){
   const arr=borders[b.id];let idx=Math.floor(rng()*arr.size),t=-1;for(const i of arr){if(idx--<=0){t=i;break}}
   if(t<0)return;if(k!==4){const x=t%W,y=(t/W)|0;for(let s=0;s<6;s++){const xx=Math.max(0,Math.min(W-1,x+Math.round((rng()-.5)*56))),yy=Math.max(0,Math.min(H-1,y+Math.round((rng()-.5)*56))),i=yy*W+xx;if(canPlace(b.id,i)){t=i;break}}}
   build(b.id,t,k)}
+// ---------- bot wars: bots pick fights with neighbouring bots, not just with people ----------
+let lastWarNote=-1e9;
+function botWar(b){if(tut||b.zombie)return;
+  // a few wars at a time; more on Hard, fewer for peaceful styles
+  const dc=docOf(b),rate=[.0012,.002,.003][diff]*(b.mega?2:1)*(dc.aggr??1);if(rng()>=rate)return;
+  for(const o in b.grudge)if(b.grudge[o]>simTick&&nat[o]&&nat[o].bot&&nat[o].alive)return; // already at war with a bot
+  const seen=new Set();for(const i of borders[b.id]){for(let k=0;k<4;k++){const n=nbs[i*4+k];if(n<0||!land[n])continue;const o=own[n];if(o>=0&&o!==b.id&&nat[o].bot&&!allied(b.id,o))seen.add(o)}if(seen.size>6)break}
+  if(!seen.size)return;
+  // prefer a weaker neighbour, the way real wars usually start
+  let tgt=-1,best=1e9;for(const o of seen){const d=nat[o];const sc=(d.troops+1)/(b.troops+1)+rng()*.5;if(sc<best){best=sc;tgt=o}}
+  if(tgt<0||best>1.6)return;const T=nat[tgt];
+  b.grudge[tgt]=simTick+GRUDGE_TICKS;T.grudge[b.id]=simTick+GRUDGE_TICKS;b.cool=Math.min(b.cool,3);
+  if(simTick-lastWarNote>600&&phase==='play'){lastWarNote=simTick;note(`War! ${b.name} has declared war on ${T.name}.`)}}
 function botDiplo(b){
   // answer requests from humans
   for(const f in b.req){if(!(b.req[f]>simTick)){delete b.req[f];continue}if(botAnswers(b,+f))makeAllies(b.id,+f);else delete b.req[f]}
@@ -1100,7 +1113,7 @@ function botDiplo(b){
   // on Hard, an alliance with someone much bigger sometimes sours
   if(diff===2&&myAllies.length&&rng()<.03){const a=+myAllies[0];if(nat[a].tiles>b.tiles*2.5)breakAlly(b.id,a)}}
 function botThink(b){
-  botDiplo(b);
+  botDiplo(b);botWar(b);
   botBuild(b);
   const dc=docOf(b);
   if(--b.cool>0)return;b.cool=Math.max(3,Math.round((DF().coolMin+Math.floor(rng()*DF().coolRange))*(dc.tempo||1)));if(b.mega)b.cool=Math.ceil(b.cool*(b.zombie?.45:.6));
