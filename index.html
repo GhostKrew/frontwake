@@ -131,6 +131,15 @@ footer.bar{border-top-width:1px}
 #tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);padding:4px 8px;font-family:var(--f-data);font-size:12px;border-radius:4px;white-space:nowrap}
 #toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--danger);color:var(--ink);padding:6px 12px;border-radius:4px;font-size:15px;max-width:calc(100% - 32px);text-align:center;z-index:5}
 #randSpot{position:absolute;left:50%;bottom:52px;transform:translateX(-50%);z-index:3;background:var(--panel);color:var(--ink);border:1px solid var(--gold);border-radius:999px;padding:7px 16px;font-size:14px;box-shadow:0 8px 20px -10px rgba(0,0,0,.8)}
+.teamp{position:absolute;top:12px;left:max(12px,env(safe-area-inset-left,0px));z-index:4;width:min(260px,calc(100% - 90px));background:var(--panel);border:1px solid var(--gold);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.teamp h4{margin:0;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.teamp .trow{display:flex;align-items:center;gap:8px;font-size:15px}
+.teamp .trow i{width:12px;height:12px;border-radius:3px;flex:none}
+.teamp .trow span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.teamp .trow b{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#9fd8a8}
+.teamp button{padding:3px 9px;font-size:12px}
+.teamp button.hot{background:var(--gold);border-color:var(--gold);color:#1b1404}
+.teamp p{margin:0;font-size:13px;color:var(--muted);line-height:1.3}
 #randSpot:hover{background:color-mix(in srgb,var(--gold) 18%,var(--panel));filter:none}
 #banner{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:var(--gold);color:#1b1404;padding:6px 14px;border-radius:4px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:15px;white-space:nowrap}
 #overlay{position:absolute;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--sea) 62%,transparent);padding:16px;overflow-y:auto}
@@ -306,6 +315,7 @@ label.chk:has(input:focus-visible){outline:2px solid var(--gold);outline-offset:
     <div id="credit" class="credit" hidden><span>Made by:</span><a href="https://www.youtube.com/@Ghost-Krew" target="_blank" rel="noopener">GhostKrew</a></div>
     <div id="banner" hidden>Tap land to make landfall · drag to pan</div>
     <button id="randSpot" type="button" hidden>🎲 Random spot</button>
+    <div id="teamPanel" class="teamp" hidden></div>
     <div id="overlay"><div class="card" id="card"></div></div>
   </main>
   <footer class="bar">
@@ -784,6 +794,11 @@ function mergeRealms(a,b){const A=nat[a],B=nat[b];if(!A||!B||!A.alive||!B.alive|
   if(!K.bot&&!G.bot||K.bot!==G.bot)K.name=`${K.name} & ${G.name}`.slice(0,34);
   K.bot=K.bot&&G.bot;K.members=(K.members||[keep]).concat(G.members||[gone]);
   G.mergedInto=keep;G.alive=false;G.troops=0;G.gold=0;recount()}
+function joinTeam(id,lead){const G=nat[id],K=nat[lead];if(!G||!K||id===lead||G.mergedInto!==undefined||!K.alive)return;
+  if(G.tiles>0){mergeRealms(lead,id);return}
+  K.troops+=G.troops;K.gold+=G.gold;K.name=`${K.name} & ${G.name}`.slice(0,34);K.members=(K.members||[lead]).concat(G.members||[id]);
+  for(const o in G.allies){const q=+o;if(q!==lead&&nat[q]){K.allies[q]=true;nat[q].allies[lead]=true}if(nat[q])delete nat[q].allies[id]}
+  delete K.allies[id];G.allies={};G.mergedInto=lead;G.alive=false;G.troops=0;G.gold=0}
 function mergeDiplo(id,t,k){const n=nat[id],o=nat[t];if(!n||!o||!n.alive||!o.alive||id===t||!allied(id,t))return;n.mreq=n.mreq||{};o.mreq=o.mreq||{};
   if(k===32){if(n.mreq[t]>simTick){mergeRealms(id,t);if(id===P||t===P)note(`Realms merged. You now play as ${nat[ctrlOf(id)].name}.`);return}
     if(o.bot){if(o.tiles<n.tiles&&!o.zombie&&rng()<.6){mergeRealms(id,t);if(id===P)note(`${o.name} joined your realm.`)}else if(id===P)note(`${o.name} doesn’t want to merge.`);return}
@@ -1016,7 +1031,7 @@ function detonate(a,c,R,fall=0){
   blasts.push({c,r:R,at:performance.now()})}
 
 // the one way any player's order enters the simulation
-function applyInput(id,tile,r,k){id=ctrlOf(id);if(k===32||k===33){mergeDiplo(id,ctrlOf(tile),k);return}
+function applyInput(id,tile,r,k){id=ctrlOf(id);if(k===37){joinTeam(id,ctrlOf(tile));return}if(k===32||k===33)return;
   if(k===27){landHuman(id,tile);return}
   if(k===29){const t=tile-1,x=attacks.find(a=>a.a===id&&a.t===t);if(!x)return;attacks.splice(attacks.indexOf(x),1);nat[id].troops+=x.troops;
     if(id===P)note(`Retreated. ${fmt(x.troops)} troops came home.`);return}
@@ -1089,15 +1104,15 @@ function botBuild(b){
 let lastWarNote=-1e9;
 function botWar(b){if(tut||b.zombie)return;
   // a few wars at a time; more on Hard, fewer for peaceful styles
-  const dc=docOf(b),rate=[.0012,.002,.003][diff]*(b.mega?2:1)*(dc.aggr??1);if(rng()>=rate)return;
-  for(const o in b.grudge)if(b.grudge[o]>simTick&&nat[o]&&nat[o].bot&&nat[o].alive)return; // already at war with a bot
+  const dc=docOf(b),rate=[.004,.006,.009][diff]*(b.mega?2:1)*(dc.aggr??1);if(rng()>=rate)return;
+  let wars=0;for(const o in b.grudge)if(b.grudge[o]>simTick&&nat[o]&&nat[o].bot&&nat[o].alive)wars++;if(wars>=2)return; // already fighting two bots
   const seen=new Set();for(const i of borders[b.id]){for(let k=0;k<4;k++){const n=nbs[i*4+k];if(n<0||!land[n])continue;const o=own[n];if(o>=0&&o!==b.id&&nat[o].bot&&!allied(b.id,o))seen.add(o)}if(seen.size>6)break}
   if(!seen.size)return;
   // prefer a weaker neighbour, the way real wars usually start
   let tgt=-1,best=1e9;for(const o of seen){const d=nat[o];const sc=(d.troops+1)/(b.troops+1)+rng()*.5;if(sc<best){best=sc;tgt=o}}
-  if(tgt<0||best>1.6)return;const T=nat[tgt];
+  if(tgt<0||best>2.6)return;const T=nat[tgt];
   b.grudge[tgt]=simTick+GRUDGE_TICKS;T.grudge[b.id]=simTick+GRUDGE_TICKS;b.cool=Math.min(b.cool,3);
-  if(simTick-lastWarNote>600&&phase==='play'){lastWarNote=simTick;note(`War! ${b.name} has declared war on ${T.name}.`)}}
+  if(simTick-lastWarNote>350&&phase==='play'){lastWarNote=simTick;note(`War! ${b.name} has declared war on ${T.name}.`)}}
 function botDiplo(b){
   // answer requests from humans
   for(const f in b.req){if(!(b.req[f]>simTick)){delete b.req[f];continue}if(botAnswers(b,+f))makeAllies(b.id,+f);else delete b.req[f]}
@@ -1117,7 +1132,9 @@ function botThink(b){
   botBuild(b);
   const dc=docOf(b);
   if(--b.cool>0)return;b.cool=Math.max(3,Math.round((DF().coolMin+Math.floor(rng()*DF().coolRange))*(dc.tempo||1)));if(b.mega)b.cool=Math.ceil(b.cool*(b.zombie?.45:.6));
-  if(b.troops<cap(b)*.3)return;
+  let atWar=false;for(const o in b.grudge)if(b.grudge[o]>simTick&&nat[o]&&nat[o].bot&&nat[o].alive){atWar=true;break}
+  if(atWar)b.cool=Math.ceil(b.cool*.6);
+  if(b.troops<cap(b)*(atWar?.2:.3))return;
   const seen=new Map();
   for(const i of borders[b.id])for(let k=0;k<4;k++){const n=nbs[i*4+k];if(n<0||!land[n])continue;const o=own[n];if(o!==b.id&&!seen.has(o))seen.set(o,n)}
   const boxed=!seen.size||(!seen.has(-1)&&rng()<.05*(dc.navy||1))||((dc.navy||1)>=2&&rng()<.04);
@@ -1396,11 +1413,11 @@ function drawIcon(g,k,x,y,s){const h=s/2;g.beginPath();
   else if(k===7){for(let j=0;j<16;j++){const a=j*Math.PI/8,rr=j%2?h*.45:h;g.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}g.closePath()}
   else{const q=s/4;g.moveTo(x-h,y+h);g.lineTo(x-h,y-h);g.lineTo(x-h+q,y-h);g.lineTo(x-h+q,y-h+q);g.lineTo(x-q/2,y-h+q);g.lineTo(x-q/2,y-h);g.lineTo(x+q/2,y-h);g.lineTo(x+q/2,y-h+q);g.lineTo(x+h-q,y-h+q);g.lineTo(x+h-q,y-h);g.lineTo(x+h,y-h);g.lineTo(x+h,y+h);g.closePath()}
   g.fill();g.stroke();if(k===2){g.fillStyle='#08141e';g.beginPath();g.arc(x,y,h*.35,0,Math.PI*2);g.fill()}}
-function drawPicks(){const list=pickView.slice();if(myPick>=0&&!list.some(([id])=>id===P))list.push([P,myPick]);
+function drawPicks(){const list=pickView.filter(([id])=>leadOf(id)===id);if(myPick>=0&&leadOf(P)===P&&!list.some(([id])=>id===P))list.push([P,myPick]);
   for(const [id,t] of list){const n=nat[id];if(!n||t<0)continue;const x=ox+(t%W+.5)*scale,y=oy+(((t/W)|0)+.5)*scale,R=Math.max(8,spawnR()*scale);
     ctx.fillStyle=`rgba(${n.rgb[0]},${n.rgb[1]},${n.rgb[2]},.35)`;ctx.strokeStyle=`rgb(${n.rgb})`;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x,y,R,0,Math.PI*2);ctx.fill();ctx.stroke();
     ctx.font='700 13px "IBM Plex Sans", system-ui, sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.lineWidth=3;ctx.strokeStyle='rgba(8,20,30,.9)';ctx.fillStyle='#fff';
-    const lab=id===P?'You':n.name;ctx.strokeText(lab,x,y-R-3);ctx.fillText(lab,x,y-R-3)}}
+    const team=nat.filter(q=>!q.bot&&leadOf(q.id)===id),lab=team.some(q=>q.id===P)?(team.length>1?'Your team':'You'):team.map(q=>q.name).join(' & ');ctx.strokeText(lab,x,y-R-3);ctx.fillText(lab,x,y-R-3)}}
 function draw(){
   const now=performance.now(),alpha=Math.min(1,Math.max(0,(now-tickAt)/100));
   paint(now);
@@ -1504,7 +1521,7 @@ function updateUI(){
   const top=nat.filter(n=>n.alive).sort((a,b)=>b.tiles-a.tiles).slice(0,5);
   $('board').innerHTML=top.map(n=>`<li class="${n.id===P?'me':allied(P,n.id)?'ally':''}"><i style="background:rgb(${n.rgb})"></i>${esc(n.name)}${allied(P,n.id)?' (ally)':''} ${(n.tiles/totalLand*100).toFixed(0)}%</li>`).join('');
 }
-function clearHUD(){$('randSpot').hidden=true;$('reqs').hidden=true;reqKey='';$('bbar').hidden=true;$('tbar').hidden=true;$('fronts').hidden=true;['sGold','sTroops','sCap','sLand','sFronts'].forEach(id=>$(id).textContent='—');$('board').innerHTML=''}
+function clearHUD(){$('teamPanel').hidden=true;$('randSpot').hidden=true;$('reqs').hidden=true;reqKey='';$('bbar').hidden=true;$('tbar').hidden=true;$('fronts').hidden=true;['sGold','sTroops','sCap','sLand','sFronts'].forEach(id=>$(id).textContent='—');$('board').innerHTML=''}
 let reqKey='';
 let toastT;function toast(msg){const t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2200)}
 function tileAt(e){const r=cv.getBoundingClientRect();const x=Math.floor((e.clientX-r.left-ox)/scale),y=Math.floor((e.clientY-r.top-oy)/scale);
@@ -1594,7 +1611,6 @@ function openBuild(cx0,cy0){
     if(matchNoAlly&&!isAlly){const p=document.createElement('p');p.className='bnote';p.textContent=nat[foe].zombie?'The horde can’t be reasoned with.':'Alliances are off in this match.';dip.append(p)}
     else if(nat[foe].zombie){const p=document.createElement('p');p.className='bnote';p.textContent='The horde can’t be reasoned with.';dip.append(p)}
     else if(isAlly){act(`Send gold (${fmt(Math.floor(me.gold*.25))})`,24,0,false,me.gold<4);act(`Send troops (${ratio()}%)`,25,ratio(),false,me.troops*ratio()/100<5);
-      if(me.mreq&&me.mreq[foe]>simTick)act('Accept merge',33);else act('Merge realms',32);
       if(!teammates(P,foe))act('Break alliance',23,0,true)}
     else if(asked){act('Accept alliance',21);act('Decline',22)}
     else act('Propose alliance',20);
@@ -1673,28 +1689,51 @@ function randomSpawnTile(others){let best=-1,bestD=-1;
   return best}
 // ---------- choosing where to land ----------
 // solo: land right away. online: everyone picks during a short countdown, then all land together.
-const PICK_MS=20000;let pickView=[],myPick=-1,pickEndLocal=0;
+const PICK_MS=25000;let pickView=[],myPick=-1,pickEndLocal=0;
+// teams formed while picking: teamOf[player] = the player whose realm they share (the lowest number in the team)
+let teamOf={},teamReq=[];
+const leadOf=k=>{let x=k;for(let g=0;g<20&&teamOf[x]!==undefined&&teamOf[x]!==x;g++)x=teamOf[x];return x};
+function teamUp(a,b){const ra=leadOf(a),rb=leadOf(b);if(ra===rb)return;const lead=Math.min(ra,rb),other=Math.max(ra,rb);
+  for(const k in teamOf)if(leadOf(+k)===other)teamOf[k]=lead;teamOf[other]=lead;teamOf[lead]=lead;teamReq=teamReq.filter(([x,y])=>leadOf(x)!==leadOf(y))}
+function hostTeamAsk(from,to){if(!H_||!H_.picking||from===to||to<0||to>=H_.players.length||H_.kicked.includes(H_.players[to].p))return;
+  if(leadOf(from)===leadOf(to))return;
+  if(teamReq.some(([x,y])=>x===to&&y===from))teamUp(from,to);else if(!teamReq.some(([x,y])=>x===from&&y===to))teamReq.push([from,to]);
+  renderTeamPanel();publishHost()}
+function askTeam(k){if(mode==='host')hostTeamAsk(0,k);else{mySeq++;myActs.push([mySeq,k,0,32]);if(myActs.length>10)myActs.shift();game?.presence({acts:myActs}).catch(()=>{});toast('Asked to team up.')}}
+// the panel shown while picking: everyone in the match, with a Team up button
+function renderTeamPanel(){const box=$('teamPanel');if(!box)return;if(phase!=='spawn'||mode==='solo'){box.hidden=true;return}
+  const humans=nat.filter(n=>!n.bot);if(humans.length<2){box.hidden=true;return}
+  const me=P,mine=leadOf(me);let h='<h4>Team up before you land</h4>';
+  for(const n of humans){if(n.id===me)continue;const same=leadOf(n.id)===mine,asked=teamReq.some(([x,y])=>x===me&&y===n.id),theyAsked=teamReq.some(([x,y])=>x===n.id&&y===me);
+    h+=`<div class="trow"><i style="background:rgb(${n.rgb})"></i><span>${esc(n.name)}</span>${same?'<b>Team</b>':`<button type="button" data-k="${n.id}" class="${theyAsked?'hot':''}">${theyAsked?'Accept':asked?'Asked…':'Team up'}</button>`}</div>`}
+  const team=humans.filter(n=>leadOf(n.id)===mine);
+  h+=`<p>${team.length>1?(leadOf(me)===me?'You pick where your team lands.':`${esc(nat[mine].name)} picks where your team lands.`):'A team plays as one realm that everyone on it controls.'}</p>`;
+  box.innerHTML=h;box.hidden=false}
+function hostSyncTeams(){return{t:teamOf,r:teamReq}}
 function othersPicks(){return pickView.filter(([id])=>id!==P).map(([,t])=>t)}
 function chooseSpawn(i,quiet){
   if(mode==='solo'){const why=spawnProblem(i);if(why){if(!quiet)toast(why);return false}
     claimDisc(i%W,(i/W)|0,spawnR(),P);placeRest();$('banner').hidden=true;$('randSpot').hidden=true;phase='play';running=true;if(tut){nat[P].gold=6000;tutCheck()}miroWarn();updateUI();return true}
+  if(leadOf(P)!==P){if(!quiet)toast(`${nat[leadOf(P)].name} picks where your team lands.`);return false}
   const why=spawnProblem(i,othersPicks());if(why){if(!quiet)toast(why);return false}
   myPick=i;
   if(mode==='host'){if(!H_.picking)return false;H_.picks[0]=i;refreshPickView();publishHost()}
   else{mySeq++;myActs.push([mySeq,i,0,27]);if(myActs.length>10)myActs.shift();game?.presence({acts:myActs}).catch(()=>{})}
   toast('Spot chosen. You can change it until the countdown ends.');return true}
-function randomSpot(){if(phase!=='spawn')return;const t=randomSpawnTile(mode==='solo'?null:othersPicks());if(t<0)return toast("Couldn't find open land. Try tapping a spot.");
+function randomSpot(){if(phase!=='spawn')return;if(mode!=='solo'&&leadOf(P)!==P)return toast(`${nat[leadOf(P)].name} picks where your team lands.`);const t=randomSpawnTile(mode==='solo'?null:othersPicks());if(t<0)return toast("Couldn't find open land. Try tapping a spot.");
   // fly the camera there so the player sees where they landed
   zoom=Math.max(zoom,3);camX=t%W+.5;camY=((t/W)|0)+.5;applyCam();chooseSpawn(t,true)}
 function refreshPickView(){if(mode==='host'&&H_&&H_.picks)pickView=Object.entries(H_.picks).map(([k,t])=>[+k,t])}
 function hostPickTick(){if(mode!=='host'||!H_||!H_.picking)return;const humans=H_.players.length;
-  const all=Array.from({length:humans},(_,k)=>H_.picks[k]!==undefined).every(Boolean)||Array.from({length:humans},(_,k)=>k).every(k=>H_.picks[k]!==undefined||H_.kicked.includes(H_.players[k].p));
+  const all=Array.from({length:humans},(_,k)=>k).every(k=>leadOf(k)!==k||H_.picks[k]!==undefined||H_.kicked.includes(H_.players[k].p));
   if(all||Date.now()>=H_.pickEnd)hostBeginPlay();else publishHost()}
 function hostBeginPlay(){if(!H_.picking)return;H_.picking=false;clearInterval(H_.pickTimer);
   // every human lands on the very first tick, in the same order everywhere; no pick means a random spot
-  for(let k=0;k<H_.players.length;k++){H_.inputId++;const e=[H_.inputId,simTick+1,k,H_.picks[k]??-1,0,27];H_.log.push(e);addPending(e[1],k,e[3],0,27)}
+  for(let k=0;k<H_.players.length;k++){if(leadOf(k)!==k)continue;let t=H_.picks[k];if(t===undefined)for(let q=0;q<H_.players.length;q++)if(leadOf(q)===k&&H_.picks[q]!==undefined){t=H_.picks[q];break}
+    H_.inputId++;const e=[H_.inputId,simTick+1,k,t??-1,0,27];logOrder(e);addPending(e[1],k,e[3],0,27)}
+  for(let k=0;k<H_.players.length;k++){const L=leadOf(k);if(L===k)continue;H_.inputId++;const e=[H_.inputId,simTick+1,k,L,0,37];logOrder(e);addPending(e[1],k,L,0,37)}
   beginPlay();publishHost()}
-function beginPlay(){phase='play';running=true;$('banner').hidden=true;$('randSpot').hidden=true;pickView=[];miroWarn();updateUI()}
+function beginPlay(){phase='play';running=true;$('banner').hidden=true;$('randSpot').hidden=true;pickView=[];renderTeamPanel();miroWarn();updateUI()}
 function order(tile,r,k=0){
   if(tut)tut.ev.push({k,r,tile});
   if(mode==='solo'){applyInput(P,tile,r,k);updateUI()}
@@ -1706,6 +1745,14 @@ function order(tile,r,k=0){
 let roomApi=null,roomState='pending',mode='solo',game=null,myPeer=null,hostPeer=null;
 let H_=null; // host bookkeeping
 let clientCode='',myActs=[],mySeq=0,hostTick=0,maxSeenId=0,ckLocal=new Map(),desynced=false,joinTimer=0,unsubs=[];
+let earlyOrders=new Map(),askedFrom=0;
+function takeOrder(e){if(!Array.isArray(e)||!Number.isInteger(e[0])||e[0]<=maxSeenId)return;earlyOrders.set(e[0],e);
+  while(earlyOrders.has(maxSeenId+1)){const x=earlyOrders.get(maxSeenId+1);earlyOrders.delete(maxSeenId+1);maxSeenId++;addPending(x[1],x[2],x[3],x[4],x[5])}}
+function takeHostState(g){if(Array.isArray(g.back))for(const e of g.back)takeOrder(e);if(Array.isArray(g.log))for(const e of g.log)takeOrder(e);
+  const iid=Number.isInteger(g.iid)?g.iid:maxSeenId;
+  // the game only moves on to the host's tick once every order up to that point has arrived
+  if(maxSeenId>=iid){if(Number.isInteger(g.tick))hostTick=Math.max(hostTick,g.tick);if(askedFrom){askedFrom=0;game?.presence({need:null}).catch(()=>{})}}
+  else if(askedFrom!==maxSeenId+1){askedFrom=maxSeenId+1;game?.presence({need:askedFrom}).catch(()=>{})}}
 const HOST_GRACE=25000;let hostLostAt=0,hostLostTm=0;
 // the host's own connection came back after a drop: send the latest state and relist the game
 function onNetBack(){if(mode!=='host'||!H_)return;publishHost();if(H_.phase==='lobby')announce({code:H_.code,n:nick,c:H_.players.length})}
@@ -1823,20 +1870,21 @@ usePromise.then(r=>{roomApi=r;
 function checksum(){let c=0;for(let i=0;i<N;i++)c=(Math.imul(c,31)+own[i]+2)|0;return c}
 function recordChecksum(){if(mode==='solo')return;const c=checksum();
   if(mode==='host')H_.ck=[simTick,c];else{ckLocal.set(simTick,c);if(ckLocal.size>20)ckLocal.delete(ckLocal.keys().next().value)}}
-function schedule(n,tile,r,k=0){H_.inputId++;const e=[H_.inputId,simTick+2,n,tile,r,k];H_.log.push(e);while(H_.log.length>150||(H_.log.length&&H_.log[0][1]<simTick-150))H_.log.shift();addPending(e[1],n,tile,r,k)}
+function logOrder(e){H_.hist.push(e);H_.log.push(e);while(H_.log.length>60)H_.log.shift()}
+function schedule(n,tile,r,k=0){H_.inputId++;const e=[H_.inputId,simTick+2,n,tile,r,k];logOrder(e);addPending(e[1],n,tile,r,k)}
 function kickPlayer(peer){if(mode!=='host'||!H_||!peer||H_.kicked.includes(peer))return;
   const k=H_.players.findIndex(x=>x.p===peer);if(k<1)return;const name=String(H_.players[k].n).slice(0,16);H_.kicked.push(peer);
   if(H_.phase==='lobby'){H_.players=H_.players.filter(x=>x.p!==peer);announce({code:H_.code,n:nick,c:H_.players.length});renderRoomLobby()}
   publishHost();toast(H_.phase==='lobby'?`${name} was kicked.`:`${name} was kicked. Their realm stands idle.`)}
 function publishHost(){if(!game||!H_)return;
-  game.presence({n:nick,g:{phase:H_.phase,diff,map:H_.map,type:H_.type,seed:H_.seed,bots:H_.bots,players:H_.players,na:noAlly?1:0,zm:zombieMode?1:0,mi:miroOn?1:0,pick:H_.picking?1:0,pickLeft:H_.picking?Math.max(0,Math.ceil((H_.pickEnd-Date.now())/1000)):0,picks:H_.picking?H_.picks:null,rc:realCountries?1:0,more:H_.more?1:0,kick:H_.kicked,tick:simTick,log:H_.log,ck:H_.ck}}).catch(()=>{})}
+  game.presence({n:nick,g:{phase:H_.phase,diff,map:H_.map,type:H_.type,seed:H_.seed,bots:H_.bots,players:H_.players,tm:H_.picking?hostSyncTeams():null,na:noAlly?1:0,zm:zombieMode?1:0,mi:miroOn?1:0,pick:H_.picking?1:0,pickLeft:H_.picking?Math.max(0,Math.ceil((H_.pickEnd-Date.now())/1000)):0,picks:H_.picking?H_.picks:null,rc:realCountries?1:0,more:H_.more?1:0,kick:H_.kicked,tick:simTick,log:H_.log,iid:H_.inputId,back:H_.backFrom>0?H_.hist.filter(e=>e[0]>=H_.backFrom).slice(0,300):null,ck:H_.ck}}).catch(()=>{})}
 function newCode(){const a='abcdefghjkmnpqrstuvwxyz23456789';let s='';for(let i=0;i<5;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
 
 async function hostGame(){
   if(roomState!=='ok')return;let code='';
   toast('Opening a game room…');
   for(let t=0;t<3&&!game;t++){code=newCode();try{game=await openGame(code,'host')}catch(e){game=null;if(t===2)return toast("Couldn't open a game room. Check your connection and try again.")}}
-  mode='host';H_={code,phase:'lobby',map:selectedMap,type:'pangaea',seed:(Math.random()*1e6)|0,bots:botCount,players:[{p:'host',n:nick,c:myColor}],log:[],inputId:0,lastSeq:{},ck:null,kicked:[]};
+  mode='host';H_={code,phase:'lobby',map:selectedMap,type:'pangaea',seed:(Math.random()*1e6)|0,bots:botCount,players:[{p:'host',n:nick,c:myColor}],log:[],inputId:0,lastSeq:{},ck:null,kicked:[],hist:[],backFrom:0};
   unsubs.push(game.onPeers(onGamePeers,()=>{}));
   announce({code,n:nick,c:1});
   publishHost();renderRoomLobby();
@@ -1846,7 +1894,7 @@ async function joinGame(code){
   try{if(sessionStorage.getItem('fw-kicked-'+code))return toast('You were kicked from that game.')}catch{}
   if(roomState!=='ok')return;toast('Connecting…');
   try{game=await openGame(code,'client')}catch(e){game=null;return toast(net==='p2p'||net==='fb'?"No game found with that code. Check it and try again.":"Couldn't join that game.")}
-  mode='client';clientCode=code;myActs=[];mySeq=0;hostTick=0;maxSeenId=0;ckLocal=new Map();desynced=false;hostPeer=null;
+  mode='client';clientCode=code;myActs=[];mySeq=0;hostTick=0;maxSeenId=0;earlyOrders=new Map();askedFrom=0;ckLocal=new Map();desynced=false;hostPeer=null;
   game.presence({n:nick,c:myColor,acts:[]}).catch(()=>{});
   unsubs.push(game.onPeers(onGamePeers,()=>{}));
   renderWaiting(code);
@@ -1873,13 +1921,15 @@ function onGamePeers(ch){
       announce({code:H_.code,n:nick,c:H_.players.length});
       publishHost();renderRoomLobby();
     }else{
+      {let need=0;for(const p of peers){const q=p.presence&&p.presence.need;if(!p.sameTab&&Number.isInteger(q)&&q>0&&(!need||q<need))need=q}if(need!==H_.backFrom){H_.backFrom=need;publishHost()}}
       for(const p of peers){const idx=H_.players.findIndex(x=>x.p===p.peer);if(idx<1||H_.kicked.includes(p.peer))continue;
         const acts=p.presence?.acts;if(!Array.isArray(acts))continue;
         for(const a of acts){if(!Array.isArray(a))continue;const [s,tile,r,kk]=a;const k=Number.isInteger(kk)&&((kk>=0&&kk<=19)||(kk>=20&&kk<=36))?kk:0;
           if(!Number.isInteger(s)||s<=(H_.lastSeq[p.peer]||0))continue;H_.lastSeq[p.peer]=s;
+          if(k===32){if(H_.picking&&Number.isInteger(tile))hostTeamAsk(idx,tile);continue}
           if(k===27){if(H_.picking&&Number.isInteger(tile)&&!spawnProblem(tile,Object.entries(H_.picks).filter(([q])=>+q!==idx).map(([,t])=>t))){H_.picks[idx]=tile;refreshPickView();publishHost()}continue}
-          if(k===28){if(phase==='over'&&!playOn){keepPlaying();toast(`${String(H_.players[idx].n).slice(0,16)} kept the match going.`)}continue}
-          if(phase!=='play')continue;
+          if(k===28)continue;
+          if(phase!=='play'&&phase!=='over')continue;
           if(Number.isInteger(tile)&&tile>=0&&tile<N&&Number.isFinite(r))schedule(idx,tile,Math.max(5,Math.min(100,Math.round(r))),k)}}
     }
     return;
@@ -1900,11 +1950,9 @@ function onGamePeers(ch){
         diff=[0,1,2].includes(g.diff)?g.diff:1;realCountries=!!g.rc;noAlly=!!g.na;zombieMode=!!g.zm;miroOn=g.mi!==0;
         startOnline(g.seed|0,mapById(g.type).id==='random'?'pangaea':mapById(g.type).id,g.players.map(x=>({n:String(x.n).slice(0,16),c:String(x.c||'')})),Math.max(0,Math.min(400,g.bots|0)),idx);
       }
-      if(g.more&&phase==='over'&&!playOn){resumeOver();toast('The host kept the match going.')}
-      if(g.more)playOn=true;
+      if(phase==='spawn'&&g.tm&&typeof g.tm==='object'){teamOf={};for(const k in g.tm.t||{})teamOf[+k]=+g.tm.t[k];teamReq=Array.isArray(g.tm.r)?g.tm.r.filter(x=>Array.isArray(x)).map(([a,b])=>[a|0,b|0]):[];renderTeamPanel()}
       if(phase==='spawn'){if(g.pick){pickEndLocal=Date.now()+(g.pickLeft|0)*1000;pickView=g.picks&&typeof g.picks==='object'?Object.entries(g.picks).map(([k,t])=>[+k,t|0]):[]}else beginPlay()}
-      if(Array.isArray(g.log))for(const e of g.log){if(Array.isArray(e)&&e[0]>maxSeenId){maxSeenId=e[0];addPending(e[1],e[2],e[3],e[4],e[5])}}
-      if(Number.isInteger(g.tick))hostTick=Math.max(hostTick,g.tick);
+      takeHostState(g);
       if(Array.isArray(g.ck)&&ckLocal.has(g.ck[0])&&ckLocal.get(g.ck[0])!==g.ck[1]&&!desynced){desynced=true;toast("Your map drifted out of sync with the host. Rejoin if things look off.")}
     }
   }
@@ -1914,10 +1962,10 @@ function hostGone(lost){if(mode!=='client')return;clearTimeout(hostLostTm);hostL
   else{showMenu();toast(lost?"Lost connection to the host.":"The host left the game.")}}
 
 function startOnline(seedV,type,names,bots,me){try{window.fwTrack&&fwTrack('start_match',{mode:mode==='host'?'host':'join',map:type,players:names.length})}catch{}
-  setup(seedV,type,names,bots);P=me;placeRest(-1,true);shownDead=false;myPick=-1;pickView=[];
+  setup(seedV,type,names,bots);P=me;placeRest(-1,true);shownDead=false;myPick=-1;pickView=[];teamOf={};teamReq=[];
   phase='spawn';running=false;$('overlay').hidden=true;$('banner').hidden=false;$('randSpot').hidden=false;pickEndLocal=Date.now()+PICK_MS;
   if(mode==='host'){H_.picking=true;H_.picks={};H_.pickEnd=Date.now()+PICK_MS;H_.pickTimer=setInterval(hostPickTick,400)}
-  $('exitBtn').hidden=false;$('modeTag').hidden=false;$('modeTag').textContent='ONLINE · '+DF().name.toUpperCase();updateUI();
+  $('exitBtn').hidden=false;$('modeTag').hidden=false;$('modeTag').textContent='ONLINE · '+DF().name.toUpperCase();updateUI();renderTeamPanel();
 }
 function hostStart(){
   H_.phase='play';H_.bots=botCount;const rm=resolveMap(H_.map);H_.seed=rm.seed;H_.type=rm.type;
@@ -2085,7 +2133,7 @@ const TUT=[
    'Gunboats are fast and cheap, Frigates are all-rounders, and Battleships hit hardest from far away. Fighters from your airport shoot down enemy planes.']},
  {t:'Bombs',icons:[5,14,7,11,17,31],p:['A Missile Silo lets you launch an Atom Bomb, a far bigger Hydrogen Bomb, or a MIRV that needs a level 3 silo and splits into warheads spread across a whole realm’s land. Other bombs: the fast, small Tactical Nuke, the Cobalt Bomb whose fallout spreads wasteland twice as far, and the gigantic Tsar Bomba (needs a level 2 silo). A SAM Launcher shoots down one enemy bomb or warhead falling on your own land inside its dashed circle, then needs 30 seconds to reload (a red ring shows the reload). Bombed land becomes nuclear wasteland: anyone can take it, but nothing can be built there until its owner pays 40,000 gold to repair it. Everything in the blast is wiped out.',
    'With an airport, a Bomber Strike flattens buildings and troops in a smaller area without taking land.']},
- {t:'Alliances and trading',icons:[],p:['Right-click another realm to propose an alliance. Allies can’t attack each other, defend each other, and earn 50% more from trade together. Allies can also merge realms: the two become one realm that both players control together.',
+ {t:'Alliances and trading',icons:[],p:['Right-click another realm to propose an alliance. Allies can’t attack each other, defend each other, and earn 50% more from trade together. Online, players can team up while picking where to land: a team plays as one realm that everyone on it controls.',
    'Right-click an ally to send them gold or troops, or to break the alliance. Bots remember who attacked them, so pick your fights carefully.']},
  {t:'Playing with friends',icons:[],p:['Choose Host on the main menu to open a lobby and get a short code. Friends choose Join and pick your game or type the code.',
    'The host picks the map, the difficulty and how many bots join. You’re ready. Good luck!']}];
@@ -2214,11 +2262,11 @@ function end(won,why,byAlliance,how){
   const canMore=!!nat[P]?.alive&&((mode==='solo'&&won)||mode==='host'||mode==='client');lastWinByAlliance=!!(won&&byAlliance);
   if(mode==='solo')running=false;
   phase='over';const me=nat[P];
-  if(mode==='host'){running=false;publishHost()}
-  if(mode==='client')running=false;
+  // online, the world never pauses for one player's result: everyone's game keeps ticking in step,
+  // only this player's screen shows the card (stopping here made one screen freeze while the others moved on)
   showCard(`<h1>${won?'Victory':'<span style="color:var(--danger)">Defeated</span>'}</h1>
   <p>${won&&how==='zombie'?`The Zombie Horde is destroyed after ${Math.round(simTick/10)} seconds. ${nat.filter(n=>!n.bot).length>1?'You saved the world together.':'You saved the world.'}`:won?(byAlliance?`Every realm left standing is your ally. Your alliance rules the world after ${Math.round(simTick/10)} seconds.`:`You hold ${(me.tiles/totalLand*100).toFixed(0)}% of the world after ${Math.round(simTick/10)} seconds.`):esc(why)}</p>
-  ${canMore?`<button class="primary" id="more">Keep playing</button><p class="note">${mode!=='solo'?'Everyone in the match keeps going. ':''}The map stays as it is and the match won't end again until you leave.${byAlliance&&won?' To fight on, right-click an ally and break the alliance.':''}</p>`:''}
+  ${canMore?`<button class="primary" id="more">Keep playing</button><p class="note">${mode!=='solo'?'The match keeps running for everyone while this card is up. ':''}The map stays as it is and the match won't end again until you leave.${byAlliance&&won?' To fight on, right-click an ally and break the alliance.':''}</p>`:''}
   <div class="row">${mode==='solo'?`<button class="${canMore?'':'primary'}" id="again">Play again</button>`:''}<button id="toMenu" class="${mode==='solo'||canMore?'':'primary'}">Main menu</button></div>`);
   if($('again'))$('again').onclick=showSolo;$('toMenu').onclick=showMenu;
   if($('more'))$('more').onclick=keepPlaying;
@@ -2226,14 +2274,13 @@ function end(won,why,byAlliance,how){
 let lastWinByAlliance=false;
 function keepPlaying(){if(phase!=='over')return;
   // an online player asks the host's game to carry on; it resumes for everyone together
-  if(mode==='client'){mySeq++;myActs.push([mySeq,0,0,28]);if(myActs.length>10)myActs.shift();game?.presence({acts:myActs}).catch(()=>{});toast('Asking to keep the match going…');return}
   playOn=true;resumeOver();
-  if(mode==='host'){H_.more=1;publishHost()}
   toast(lastWinByAlliance?'Playing on. Right-click an ally and break the alliance to keep conquering.':'Playing on. Grab the rest of the world!')}
-function resumeOver(){playOn=true;phase='play';running=true;$('overlay').hidden=true;screen='game'}
+function resumeOver(){playOn=true;phase='play';if(mode==='solo')running=true;$('overlay').hidden=true;screen='game'}
 
 // ---------- loop ----------
 $('randSpot').onclick=randomSpot;
+$('teamPanel').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b||phase!=='spawn')return;askTeam(+b.dataset.k);b.disabled=true});
 $('fronts').addEventListener('click',e=>{const b=e.target.closest('button.fx');if(!b||phase!=='play')return;const k=+b.dataset.k,v=+b.dataset.v;if(!Number.isInteger(v))return;
   order(v,0,k);b.disabled=true;toast(k===29?'Retreating…':'Self-destruct sent.')});
 new ResizeObserver(resize).observe(cv);resize();
@@ -2253,6 +2300,7 @@ function frame(now){
 requestAnimationFrame(frame);
 })();
 </script>
+
 
 </body>
 </html>
