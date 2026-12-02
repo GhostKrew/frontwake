@@ -1104,13 +1104,13 @@ function botBuild(b){
 let lastWarNote=-1e9;
 function botWar(b){if(tut||b.zombie)return;
   // a few wars at a time; more on Hard, fewer for peaceful styles
-  const dc=docOf(b),rate=[.004,.006,.009][diff]*(b.mega?2:1)*(dc.aggr??1);if(rng()>=rate)return;
-  let wars=0;for(const o in b.grudge)if(b.grudge[o]>simTick&&nat[o]&&nat[o].bot&&nat[o].alive)wars++;if(wars>=2)return; // already fighting two bots
+  const dc=docOf(b),rate=[.01,.015,.022][diff]*(b.mega?2:1)*(dc.aggr??1);if(rng()>=rate)return;
+  let wars=0;for(const o in b.grudge)if(b.grudge[o]>simTick&&nat[o]&&nat[o].bot&&nat[o].alive)wars++;if(wars>=3)return; // already fighting three bots
   const seen=new Set();for(const i of borders[b.id]){for(let k=0;k<4;k++){const n=nbs[i*4+k];if(n<0||!land[n])continue;const o=own[n];if(o>=0&&o!==b.id&&nat[o].bot&&!allied(b.id,o))seen.add(o)}if(seen.size>6)break}
   if(!seen.size)return;
   // prefer a weaker neighbour, the way real wars usually start
   let tgt=-1,best=1e9;for(const o of seen){const d=nat[o];const sc=(d.troops+1)/(b.troops+1)+rng()*.5;if(sc<best){best=sc;tgt=o}}
-  if(tgt<0||best>2.6)return;const T=nat[tgt];
+  if(tgt<0||best>3.2)return;const T=nat[tgt];
   b.grudge[tgt]=simTick+GRUDGE_TICKS;T.grudge[b.id]=simTick+GRUDGE_TICKS;b.cool=Math.min(b.cool,3);
   if(simTick-lastWarNote>350&&phase==='play'){lastWarNote=simTick;note(`War! ${b.name} has declared war on ${T.name}.`)}}
 function botDiplo(b){
@@ -1133,8 +1133,8 @@ function botThink(b){
   const dc=docOf(b);
   if(--b.cool>0)return;b.cool=Math.max(3,Math.round((DF().coolMin+Math.floor(rng()*DF().coolRange))*(dc.tempo||1)));if(b.mega)b.cool=Math.ceil(b.cool*(b.zombie?.45:.6));
   let atWar=false;for(const o in b.grudge)if(b.grudge[o]>simTick&&nat[o]&&nat[o].bot&&nat[o].alive){atWar=true;break}
-  if(atWar)b.cool=Math.ceil(b.cool*.6);
-  if(b.troops<cap(b)*(atWar?.2:.3))return;
+  if(atWar)b.cool=Math.ceil(b.cool*.5);
+  if(b.troops<cap(b)*(atWar?.15:.3))return;
   const seen=new Map();
   for(const i of borders[b.id])for(let k=0;k<4;k++){const n=nbs[i*4+k];if(n<0||!land[n])continue;const o=own[n];if(o!==b.id&&!seen.has(o))seen.set(o,n)}
   const boxed=!seen.size||(!seen.has(-1)&&rng()<.05*(dc.navy||1))||((dc.navy||1)>=2&&rng()<.04);
@@ -1145,10 +1145,10 @@ function botThink(b){
   if(!seen.size)return;
   let target=null;
   let anyMad=false;for(const [o] of seen)if(o>=0&&angry(b,o)&&!allied(b.id,o)){anyMad=true;break}
-  if(seen.has(-1)&&rng()<(anyMad?.15:(dc.expand||.75)))target=-1;
+  if(seen.has(-1)&&rng()<(anyMad?.08:(dc.expand||.75)))target=-1;
   else{const myD=b.troops/Math.max(1,b.tiles);let best=1e9;
     const picky=!b.mega&&rng()>=DF().unprov*(dc.aggr??1);
-    for(const [o] of seen){if(o<0||allied(b.id,o)||(tut&&o===P))continue;const mad=angry(b,o);if(picky&&!mad)continue;const d=nat[o];const s=(d.troops/Math.max(1,d.tiles))/myD+rng()*.6-(b.zombie&&!d.bot?.8:0)+(d.bot?0:DF().pBias)-(mad?.6:0);if(s<best){best=s;target=o}}
+    for(const [o] of seen){if(o<0||allied(b.id,o)||(tut&&o===P))continue;const mad=angry(b,o);if(picky&&!mad)continue;const d=nat[o];const s=(d.troops/Math.max(1,d.tiles))/myD+rng()*.6-(b.zombie&&!d.bot?.8:0)+DF().pBias-(mad?.9:0);if(s<best){best=s;target=o}}
     if(best>DF().thr+(dc.thr||0))target=seen.has(-1)?-1:null}
   if(target===null)return;
   const send=b.troops*(DF().sendMin+rng()*DF().sendRange+(b.mega?(b.zombie?.12:.08):0)+(dc.mass||0));b.troops-=send;const f=seen.get(target);
