@@ -359,6 +359,17 @@ const octx=off.getContext('2d');let img=octx.createImageData(W,H);
 // ---------- RNG + noise (deterministic: every online player runs the same simulation) ----------
 function mulberry32(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 let rng=Math.random;
+// pow/log/exp/cos built from + - * / only, which every browser must compute bit-for-bit the same
+// (Math.pow and friends may differ in the last digit between Chrome, Safari and Firefox, and online games must match exactly)
+const LN2=0.6931471805599453;
+function dlog(x){if(!(x>0))return x===0?-Infinity:NaN;let k=0;while(x>=2){x/=2;k++}while(x<1){x*=2;k--}if(x>1.4142135623730951){x/=2;k++}
+  const z=(x-1)/(x+1),z2=z*z;let t=z,s=0;for(let n=1;n<40;n+=2){s+=t/n;t*=z2}return 2*s+k*LN2}
+function dexp(y){if(y>700)return Infinity;if(y<-700)return 0;const n=Math.round(y/LN2),r=y-n*LN2;let t=1,s=1;for(let i=1;i<25;i++){t*=r/i;s+=t}
+  let m=Math.abs(n);while(m-->0)s=n>0?s*2:s/2;return s}
+function dpow(x,p){return x<=0?0:dexp(p*dlog(x))}
+function dcos(x){const TP=6.283185307179586;x-=Math.round(x/TP)*TP;const x2=x*x;let t=1,s=1;for(let i=1;i<22;i++){t*=-x2/((2*i-1)*(2*i));s+=t}return s}
+function dsin(x){const TP=6.283185307179586;x-=Math.round(x/TP)*TP;const x2=x*x;let t=x,s=x;for(let i=1;i<22;i++){t*=-x2/((2*i)*(2*i+1));s+=t}return s}
+function dtan(x){return dsin(x)/dcos(x)}
 function hash(x,y,s){let h=(Math.imul(x,374761393)+Math.imul(y,668265263)+Math.imul(s,982451653))|0;h=Math.imul(h^(h>>>13),1274126177);h^=h>>>16;return(h>>>0)/4294967296}
 function vnoise(x,y,s){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);
   const a=hash(xi,yi,s),b=hash(xi+1,yi,s),c=hash(xi,yi+1,s),d=hash(xi+1,yi+1,s);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
@@ -417,17 +428,17 @@ function elev(x,y,w,h,seed,type){
   const nx=(x/w-.5)*2,ny=(y/h-.5)*2,d=nx*nx+ny*ny,sx=x*200/w,sy=y*125/h;
   let e=fbm(sx/30,sy/30,seed);
   switch(type){
-    case 'twin':{const d1=(nx+.5)**2*2.2+ny*ny,d2=(nx-.5)**2*2.2+ny*ny;e-=Math.min(d1,d2)*.42;
+    case 'twin':{const d1=((nx+.5)*(nx+.5))*2.2+ny*ny,d2=((nx-.5)*(nx-.5))*2.2+ny*ny;e-=Math.min(d1,d2)*.42;
       if(Math.abs(nx)<.55)e+=Math.max(0,.12-Math.abs(ny+(fbm(sx/20,0,seed+7)-.5)*.3))*1.6;break}
-    case 'ring':{const r=Math.sqrt(nx*nx*1.1+ny*ny);e-=(r-.62)**2*1.9;break}
+    case 'ring':{const r=Math.sqrt(nx*nx*1.1+ny*ny);e-=((r-.62)*(r-.62))*1.9;break}
     case 'lakes':e-=d*.3+Math.max(0,fbm(sx/7,sy/7,seed+99)-.56)*1.4;break;
     case 'coast':e-=ny*ny*.7+Math.max(0,Math.abs(nx)-.8)*1.2;break;
     case 'cross':e-=Math.min(nx*nx*2.4,ny*ny*1.6)*.55+d*.06;break;
-    case 'atlantis':{const r=Math.sqrt(nx*nx*1.15+ny*ny);e=e*.45+.32*Math.cos(r*Math.PI*6.2)+(r<.12?.5:0)-Math.max(0,r-.82)*2.2;break}
-    case 'mu':e-=((nx-.08)**2*1.5+ny*ny*2)*.45-Math.max(0,fbm(sx/7,sy/7,seed+5)-.66)*1.3;break;
+    case 'atlantis':{const r=Math.sqrt(nx*nx*1.15+ny*ny);e=e*.45+.32*dcos(r*Math.PI*6.2)+(r<.12?.5:0)-Math.max(0,r-.82)*2.2;break}
+    case 'mu':e-=(((nx-.08)*(nx-.08))*1.5+ny*ny*2)*.45-Math.max(0,fbm(sx/7,sy/7,seed+5)-.66)*1.3;break;
     case 'lemuria':{const band=Math.abs(ny+nx*.55+(fbm(sx/25,sy/25,seed+3)-.5)*.6);e-=band*.55+d*.12;break}
     case 'avalon':e=e*.5+Math.max(0,fbm(sx/9,sy/9,seed+11)-.5)*1.2-d*.25;break;
-    case 'hyperborea':{const r=Math.sqrt(nx*nx*.9+ny*ny*1.5);e-=(r-.5)**2*2.4;break}
+    case 'hyperborea':{const r=Math.sqrt(nx*nx*.9+ny*ny*1.5);e-=((r-.5)*(r-.5))*2.4;break}
     case 'mega':e-=d*.08;break;
     case 'megaarch':e=e*.4+Math.max(0,fbm(sx/16,sy/16,seed+21)-.42)*1.1-d*.05;break;
     case 'megalakes':e-=d*.08+Math.max(0,fbm(sx/6,sy/6,seed+99)-.6)*1.2;break;
@@ -525,7 +536,7 @@ function genMap(seed,type){
   // made-up lands: height from the land shape, plus ridged ranges whose strength suits the map
   const MF={pangaea:.85,twin:.8,ring:.9,lakes:.55,coast:.95,cross:.8,atlantis:.75,mu:1.05,lemuria:1.1,avalon:.35,hyperborea:1.25,mega:.95,megaarch:.7,megalakes:.6}[type]??.8;
   for(let i=0;i<N;i++){land[i]=e[i]>th?1:0;if(!land[i]){hgt[i]=0;continue}const x=i%W,y=(i/W)|0,base=(e[i]-th)/(mx-th);
-    const rr=1-Math.abs(fbm(x/52,y/52,seed+311)*2-1),ridge=Math.pow(rr,4)*.8+Math.pow(fbm(x/40,y/40,seed+97),3)*.25;hgt[i]=Math.min(.98,base*.42+ridge*MF*.9*Math.min(1,base*3+.1))}
+    const rr=1-Math.abs(fbm(x/52,y/52,seed+311)*2-1),ridge=(rr*rr)*(rr*rr)*.8+(f3=>f3*f3*f3)(fbm(x/40,y/40,seed+97))*.25;hgt[i]=Math.min(.98,base*.42+ridge*MF*.9*Math.min(1,base*3+.1))}
   if(type==='atlantis'){for(let i=0;i<N;i++)if(land[i]){const x=i%W-W/2,y=(i/W|0)-H/2,r=Math.sqrt(x*x*1.15+y*y)/H;if(r<.07)hgt[i]=Math.max(hgt[i],.95-r*6)}}}
   totalLand=0;for(let i=0;i<N;i++)totalLand+=land[i];
   wdist.fill(255);let q=[];for(let i=0;i<N;i++)if(land[i]){wdist[i]=0;q.push(i)}
@@ -653,11 +664,11 @@ let ctryList=[],useCountries=false;
 let noAlly=false,zombieMode=false;try{noAlly=localStorage.getItem('frontwake-noally')==='1';zombieMode=localStorage.getItem('frontwake-zombie')==='1'}catch{}
 let matchNoAlly=false,matchZombie=false;let miroOn=true;try{miroOn=localStorage.getItem('frontwake-miro')!=='0'}catch{}
 function pickCountries(M){ctryList=[];if(!M.real||!M.geo)return;const [cx,cy,sc]=M.geo,sep=Math.max(9,Math.round(W/110)),taken=[];
-  for(const [name,lon,lat,col] of COUNTRIES){const X=lon*Math.PI/180,Y=1.25*Math.log(Math.tan(Math.PI/4+.4*lat*Math.PI/180));
+  for(const [name,lon,lat,col] of COUNTRIES){const X=lon*Math.PI/180,Y=1.25*dlog(dtan(Math.PI/4+.4*lat*Math.PI/180));
     const x=Math.round(W/2+(X-cx)*sc),y=Math.round(H/2-(Y-cy)*sc);if(x<2||y<2||x>W-3||y>H-3)continue;
     // nearest land a big enough country could stand on
     let best=-1;for(let r=0;r<=8&&best<0;r++)for(let dy=-r;dy<=r&&best<0;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=W||yy>=H)continue;const i=yy*W+xx;if(spawnable(i)){best=i;break}}
-    if(best<0)continue;const bx=best%W,by=(best/W)|0;if(taken.some(([tx,ty])=>(tx-bx)**2+(ty-by)**2<sep*sep))continue;
+    if(best<0)continue;const bx=best%W,by=(best/W)|0;if(taken.some(([tx,ty])=>((tx-bx)*(tx-bx))+((ty-by)*(ty-by))<sep*sep))continue;
     taken.push([bx,by]);const c=hexRGB(col).map(v=>Math.round(v*.82+128*.18));ctryList.push({name,home:best,rgb:c})}}
 // ---------- Miroslaw: a rare, very powerful bot ----------
 const MIRO_CHANCE=.2;
@@ -711,7 +722,7 @@ function refresh(i){const o=own[i];if(o<0){bflag[i]=0;return}let b=false;for(let
 function setOwner(i,o){const old=own[i];bflag[i]=0;const x=i%W,y=(i/W)|0;if(old>=0){nat[old].sx-=x;nat[old].sy-=y;nat[old].tiles--;nat[old].coast-=isCoast[i];borders[old].delete(i)}own[i]=o;if(o>=0){nat[o].sx+=x;nat[o].sy+=y;nat[o].tiles++;nat[o].coast+=isCoast[i]}
   touch(i);refresh(i);for(let k=0;k<4;k++){const n=nbs[i*4+k];if(n>=0)refresh(n)}}
 function claimDisc(cx,cy,r,o){for(let y=cy-r;y<=cy+r;y++)for(let x=cx-r;x<=cx+r;x++){if(x<0||y<0||x>=W||y>=H)continue;const i=y*W+x;
-  if(land[i]&&own[i]<0&&(x-cx)**2+(y-cy)**2<=r*r)setOwner(i,o)}}
+  if(land[i]&&own[i]<0&&((x-cx)*(x-cx))+((y-cy)*(y-cy))<=r*r)setOwner(i,o)}}
 function spawnable(i){return land[i]&&compSize[comp[i]]>=MINISLE}
 // place every nation that has no land yet, spaced apart (a blocked mask keeps it fast with hundreds of realms)
 function landHuman(id,tile){const n=nat[id];if(!n||n.tiles>0)return;const r=spawnR();
@@ -724,7 +735,7 @@ function placeRest(skip=-1,botsOnly=false){
   const n=nat.length,r=spawnR();
   let minD=Math.max(r*2+2,Math.min(170,Math.sqrt(totalLand/n)*.75));
   const blocked=new Uint8Array(N);
-  const block=(x0,y0,d)=>{const d2=d*d;for(let y=Math.max(0,y0-d);y<=Math.min(H-1,y0+d);y++)for(let x=Math.max(0,x0-d);x<=Math.min(W-1,x0+d);x++)if((x-x0)**2+(y-y0)**2<d2)blocked[y*W+x]=1};
+  const block=(x0,y0,d)=>{const d2=d*d;for(let y=Math.max(0,y0-d);y<=Math.min(H-1,y0+d);y++)for(let x=Math.max(0,x0-d);x<=Math.min(W-1,x0+d);x++)if(((x-x0)*(x-x0))+((y-y0)*(y-y0))<d2)blocked[y*W+x]=1};
   for(const a of nat)if(a.tiles>0){for(let i=0;i<N;i++)if(own[i]===a.id){block(i%W,(i/W)|0,Math.ceil(minD));break}}
   for(const a of nat){if(a.tiles>0||a.id===skip||a.home===undefined)continue;const h=a.home;if(own[h]>=0)continue;
     claimDisc(h%W,(h/W)|0,Math.min(r,6),a.id);if(a.tiles>0)block(h%W,(h/W)|0,Math.ceil(Math.min(minD,r*2+2)))}
@@ -746,7 +757,7 @@ const angry=(b,o)=>b.grudge[o]>simTick;
 // ---------- alliances ----------
 const allied=(a,b)=>a>=0&&b>=0&&a!==b&&!!nat[a].allies[b];
 const REQ_TICKS=600;
-function note(msg){if(phase==='play')toast(msg)}
+function note(msg){if(phase==='play'&&!resyncing)toast(msg)}
 function makeAllies(a,b){if(a===b||!nat[a].alive||!nat[b].alive||matchNoAlly||nat[a].zombie||nat[b].zombie)return;nat[a].allies[b]=true;nat[b].allies[a]=true;delete nat[a].req[b];delete nat[b].req[a];
   delete nat[a].grudge[b];delete nat[b].grudge[a];
   // call off fighting between the two; troops head home
@@ -818,7 +829,7 @@ function stepAttack(at){
   // the fewer troops left in this push, the slower it goes, so it eases to a stop instead of halting
   // a fading push also loses troops to fatigue each tick, so the tail doesn't drag on
   if(at.troops<at.init*.6)at.troops-=Math.max(1,at.init*.012);
-  const pace=Math.max(.06,Math.min(1,(at.troops/Math.max(1,at.init))**1.2));
+  const pace=Math.max(.06,Math.min(1,dpow(at.troops/Math.max(1,at.init),1.2)));
   // odds: outnumber the defender and you sweep through; get outnumbered and you crawl (unclaimed land counts as even odds)
   const odds=D?Math.max(.25,Math.min(2.5,Math.sqrt(at.troops/Math.max(1,D.troops)))):1;
   let k=Math.min(cands.length,Math.max(1,Math.ceil(cands.length*.32*pace*odds)),Math.floor(at.troops/cost));
@@ -826,7 +837,7 @@ function stepAttack(at){
   const sc=new Map();for(const n of cands){const dx=n%W-at.fx,dy=((n/W)|0)-at.fy;sc.set(n,cnt[n]*1.1+rng()*1.3-hgt[n]*1.2-(mixed?Math.sqrt(dx*dx+dy*dy)/22:0))}
   cands.sort((p,q)=>sc.get(q)-sc.get(p));
   let gx=0,gy=0,gn=0,gd=1e18;
-  for(let j=0;j<k;j++){const c=(D&&fortOwner[cands[j]]===at.t?cost*2.5:cost)*TER_COST[terr[cands[j]]];if(at.troops<c)break;{const tx=cands[j]%W,ty=(cands[j]/W)|0,dd=(tx-at.fx)**2+(ty-at.fy)**2;if(dd<gd){gd=dd;gx=tx;gy=ty}gn++}setOwner(cands[j],at.a);at.troops-=c;if(D)D.troops=Math.max(0,D.troops-dens*.85)}
+  for(let j=0;j<k;j++){const c=(D&&fortOwner[cands[j]]===at.t?cost*2.5:cost)*TER_COST[terr[cands[j]]];if(at.troops<c)break;{const tx=cands[j]%W,ty=(cands[j]/W)|0,dd=((tx-at.fx)*(tx-at.fx))+((ty-at.fy)*(ty-at.fy));if(dd<gd){gd=dd;gx=tx;gy=ty}gn++}setOwner(cands[j],at.a);at.troops-=c;if(D)D.troops=Math.max(0,D.troops-dens*.85)}
   // a thin push moves the badge only a little, so a few scattered tiles can't make it jump
   if(gn){const nx=gx,ny=gy,w=Math.min(.35,gn/40);if(at.lx===undefined){at.lx=nx;at.ly=ny}else{at.lx+=(nx-at.lx)*w;at.ly+=(ny-at.ly)*w}}
   if(D&&D.tiles===0)kill(D.id);
@@ -909,14 +920,14 @@ function waterPath(from,to){const key=from+'>'+to;if(tradePaths.has(key))return 
 // ---------- aircraft ----------
 const MAX_TRADE_PLANES=60;
 function flyTo(q,tx,ty,sp){const dx=tx-q.x,dy=ty-q.y,d=Math.sqrt(dx*dx+dy*dy);if(d<=sp){q.x=tx;q.y=ty;return true}q.x+=dx/d*sp;q.y+=dy/d*sp;return false}
-const pd2=(q,x,y)=>(q.x-x)**2+(q.y-y)**2;
+const pd2=(q,x,y)=>((q.x-x)*(q.x-x))+((q.y-y)*(q.y-y));
 function airStrike(a,cx,cy,R){
   const lost=new Map();
   for(let y=Math.max(0,cy-R);y<=Math.min(H-1,cy+R);y++)for(let x=Math.max(0,cx-R);x<=Math.min(W-1,cx+R);x++){
-    if((x-cx)**2+(y-cy)**2>R*R)continue;const i=y*W+x;if(bAt[i]>=0){buildings[bAt[i]].dead=true;bAt[i]=-1}
+    if(((x-cx)*(x-cx))+((y-cy)*(y-cy))>R*R)continue;const i=y*W+x;if(bAt[i]>=0){buildings[bAt[i]].dead=true;bAt[i]=-1}
     if(land[i]&&own[i]>=0&&own[i]!==a)lost.set(own[i],(lost.get(own[i])||0)+1)}
   for(const [o,n] of lost){provoke(o,a);const D=nat[o];D.troops=Math.max(0,D.troops-n*(D.troops/Math.max(1,D.tiles))*2.5)}
-  for(const s of ships)if(s.a!==a&&(s.at%W-cx)**2+(((s.at/W)|0)-cy)**2<=R*R)s.hp-=90;
+  for(const s of ships)if(s.a!==a&&((s.at%W-cx)*(s.at%W-cx))+((((s.at/W)|0)-cy)*(((s.at/W)|0)-cy))<=R*R)s.hp-=90;
   blasts.push({c:cy*W+cx,r:R,at:performance.now(),small:true})}
 function stepAir(){
   // trade planes from airports
@@ -1011,14 +1022,14 @@ function stepMissiles(){
     if(!cand.length)cand.push(m.to);
     const pts=[];if(cand.length){const R=BOMB_R[17],far=new Float64Array(cand.length).fill(1e18);let nxt=cand[(rng()*cand.length)|0];
       while(pts.length<MIRV_MAX){pts.push(nxt);let bi=-1,bd=-1;for(let q=0;q<cand.length;q++){const d=d2(cand[q],nxt);if(d<far[q])far[q]=d;if(far[q]>bd){bd=far[q];bi=q}}
-        if(bi<0||(pts.length>=MIRV_MIN&&bd<(R*.95)**2))break;nxt=cand[bi]}}
+        if(bi<0||(pts.length>=MIRV_MIN&&bd<((R*.95)*(R*.95))))break;nxt=cand[bi]}}
     pts.forEach((to,k)=>missiles.push({a:m.a,from:m.to,to,t:0,r:BOMB_R[17],dur:12+k%6*3,head:true}))}}
 function detonate(a,c,R,fall=0){
   const cx=c%W,cy=(c/W)|0,lost=new Map();
   // cobalt fallout: a wider ring turns to wasteland, but only the blast itself destroys
-  if(fall>R)for(let y=Math.max(0,cy-fall);y<=Math.min(H-1,cy+fall);y++)for(let x=Math.max(0,cx-fall);x<=Math.min(W-1,cx+fall);x++){const d=(x-cx)**2+(y-cy)**2;if(d>fall*fall||d<=R*R)continue;const i=y*W+x;if(land[i]&&!scorch[i]){scorch[i]=1;touch(i)}}
+  if(fall>R)for(let y=Math.max(0,cy-fall);y<=Math.min(H-1,cy+fall);y++)for(let x=Math.max(0,cx-fall);x<=Math.min(W-1,cx+fall);x++){const d=((x-cx)*(x-cx))+((y-cy)*(y-cy));if(d>fall*fall||d<=R*R)continue;const i=y*W+x;if(land[i]&&!scorch[i]){scorch[i]=1;touch(i)}}
   for(let y=Math.max(0,cy-R);y<=Math.min(H-1,cy+R);y++)for(let x=Math.max(0,cx-R);x<=Math.min(W-1,cx+R);x++){
-    if((x-cx)**2+(y-cy)**2>R*R)continue;const i=y*W+x;if(land[i]&&!scorch[i]){scorch[i]=1;touch(i)}
+    if(((x-cx)*(x-cx))+((y-cy)*(y-cy))>R*R)continue;const i=y*W+x;if(land[i]&&!scorch[i]){scorch[i]=1;touch(i)}
     if(bAt[i]>=0){buildings[bAt[i]].dead=true;bAt[i]=-1}
     if(land[i]&&own[i]>=0){lost.set(own[i],(lost.get(own[i])||0)+1);setOwner(i,-1)}}
   for(const [o,n] of lost){provoke(o,a);const D=nat[o];const frac=n/Math.max(1,D.tiles+n),before=D.troops;
@@ -1026,7 +1037,7 @@ function detonate(a,c,R,fall=0){
     D.troops*=Math.max(0,1-Math.min(.95,frac*2));const dead=Math.round(before-D.troops);
     if(o===P&&dead>0)note(`The blast destroyed ${fmt(n)} of your tiles and killed ${fmt(dead)} troops.`);else if(a===P&&dead>0&&!(D.tiles===0))floats.push({t:c,text:'-'+fmt(dead)+' troops',at:performance.now()});
     if(D.tiles===0)kill(o)}
-  for(const s of ships)if(d2(s.at,c)<=R*R)s.hp=0;ships=ships.filter(s=>s.hp>0);traders=traders.filter(t=>d2(traderTile(t),c)>R*R);planes=planes.filter(q=>(q.x-cx)**2+(q.y-cy)**2>R*R);
+  for(const s of ships)if(d2(s.at,c)<=R*R)s.hp=0;ships=ships.filter(s=>s.hp>0);traders=traders.filter(t=>d2(traderTile(t),c)>R*R);planes=planes.filter(q=>((q.x-cx)*(q.x-cx))+((q.y-cy)*(q.y-cy))>R*R);
   boats=boats.filter(b=>d2(boatTile(b),c)>R*R);
   blasts.push({c,r:R,at:performance.now()})}
 
@@ -1184,7 +1195,7 @@ function runTick(){
 function addPending(tk,n,t,r,k){if(!pending.has(tk))pending.set(tk,[]);pending.get(tk).push([n,t,r,k|0])}
 let shownDead=false,playOn=false;
 function checkEnd(){
-  if(phase!=='play')return;
+  if(phase!=='play'||resyncing)return;
   const alive=nat.filter(n=>n.alive);
   // after choosing Keep playing, nobody can win again: the match runs until you leave (or fall)
   if(playOn){if(!nat[P].alive&&!shownDead){shownDead=true;if(mode==='solo')return end(false,'Your last province fell.');showDead()}return}
@@ -1344,7 +1355,7 @@ function drawMissiles(alpha){
   const now=performance.now();
   for(const m of missiles){const f=Math.min(1,Math.max(0,(m.t-1+alpha)/m.dur)),x0=ox+(m.from%W+.5)*scale,y0=oy+(((m.from/W)|0)+.5)*scale,x1=ox+(m.to%W+.5)*scale,y1=oy+(((m.to/W)|0)+.5)*scale;
     const lift=Math.min(160,Math.hypot(x1-x0,y1-y0)*.35),mx=(x0+x1)/2,my=(y0+y1)/2-lift;
-    const px=(1-f)**2*x0+2*(1-f)*f*mx+f*f*x1,py=(1-f)**2*y0+2*(1-f)*f*my+f*f*y1;
+    const px=((1-f)*(1-f))*x0+2*(1-f)*f*mx+f*f*x1,py=((1-f)*(1-f))*y0+2*(1-f)*f*my+f*f*y1;
     ctx.strokeStyle='rgba(232,112,90,.35)';ctx.lineWidth=1.5;ctx.setLineDash([4,5]);ctx.beginPath();ctx.moveTo(x0,y0);ctx.quadraticCurveTo(mx,my,x1,y1);ctx.stroke();ctx.setLineDash([]);
     ctx.strokeStyle='rgba(232,112,90,.8)';ctx.beginPath();ctx.arc(x1,y1,m.r*scale,0,Math.PI*2);ctx.stroke();
     ctx.fillStyle='#fff4d0';ctx.beginPath();ctx.arc(px,py,4,0,Math.PI*2);ctx.fill();ctx.fillStyle='#e8705a';ctx.beginPath();ctx.arc(px,py,2.2,0,Math.PI*2);ctx.fill()}
@@ -1675,9 +1686,9 @@ function spawnProblem(i,others){if(i<0||i>=N||!land[i])return 'Pick land, not se
   if(!spawnable(i))return "That rock is too small. Pick a bigger island.";
   if(own[i]>=0)return `${nat[own[i]].name} already landed there. Pick open land.`;
   const cx=i%W,cy=(i/W)|0,r=spawnR();let free=0;
-  for(let y=cy-r;y<=cy+r;y++)for(let x=cx-r;x<=cx+r;x++){if(x<0||y<0||x>=W||y>=H)continue;const j=y*W+x;if(land[j]&&own[j]<0&&(x-cx)**2+(y-cy)**2<=r*r)free++}
+  for(let y=cy-r;y<=cy+r;y++)for(let x=cx-r;x<=cx+r;x++){if(x<0||y<0||x>=W||y>=H)continue;const j=y*W+x;if(land[j]&&own[j]<0&&((x-cx)*(x-cx))+((y-cy)*(y-cy))<=r*r)free++}
   if(free<Math.max(8,r*r))return "Too cramped there, right next to a rival. Pick a spot with more open land.";
-  if(others)for(const t of others){if(t===undefined||t<0)continue;const dx=t%W-cx,dy=((t/W)|0)-cy;if(dx*dx+dy*dy<(r*2.5)**2)return 'Another player already picked a spot right there.'}
+  if(others)for(const t of others){if(t===undefined||t<0)continue;const dx=t%W-cx,dy=((t/W)|0)-cy;if(dx*dx+dy*dy<((r*2.5)*(r*2.5)))return 'Another player already picked a spot right there.'}
   return ''}
 // a random good landing spot for the person at this screen (not part of the shared simulation)
 function randomSpawnTile(others){let best=-1,bestD=-1;
@@ -1745,14 +1756,28 @@ function order(tile,r,k=0){
 let roomApi=null,roomState='pending',mode='solo',game=null,myPeer=null,hostPeer=null;
 let H_=null; // host bookkeeping
 let clientCode='',myActs=[],mySeq=0,hostTick=0,maxSeenId=0,ckLocal=new Map(),desynced=false,joinTimer=0,unsubs=[];
-let earlyOrders=new Map(),askedFrom=0;
+let earlyOrders=new Map(),askedFrom=0,askedAt=0;
+// self-healing: if this screen ever stops matching the host's, rebuild the match from the start and replay every order
+// the host has given, at top speed, until it catches up. Whatever made it drift, the replay lands on the host's exact state.
+let startArgs=null,resyncing=false,resyncs=0;
+// change this on every update: players on different versions of the game can never stay in step
+const BUILD='2026-12-03b';
+function startResync(){if(mode!=='client'||!startArgs||resyncing)return;
+  if(++resyncs>4){if(!desynced){desynced=true;toast("Your map keeps drifting from the host's. Leave and rejoin if things look off.")}return}
+  const keep={playOn,shownDead,phase,cx:camX,cy:camY,z:zoom};
+  setup(startArgs[0],startArgs[1],startArgs[2],startArgs[3]);P=startArgs[4];placeRest(-1,true);
+  playOn=keep.playOn;shownDead=keep.shownDead;phase=keep.phase==='over'?'over':'play';running=true;camX=keep.cx;camY=keep.cy;zoom=keep.z;applyCam();
+  resyncing=true;hostTick=0;maxSeenId=0;earlyOrders=new Map();ckLocal=new Map();
+  askedFrom=1;askedAt=Date.now();game?.presence({need:1}).catch(()=>{});
+  toast("Your map drifted from the host's. Re-syncing…")}
+function resyncDone(){resyncing=false;shots=[];floats=[];blasts=[];dirty=true;updateUI();toast('Back in sync with the host.')}
 function takeOrder(e){if(!Array.isArray(e)||!Number.isInteger(e[0])||e[0]<=maxSeenId)return;earlyOrders.set(e[0],e);
   while(earlyOrders.has(maxSeenId+1)){const x=earlyOrders.get(maxSeenId+1);earlyOrders.delete(maxSeenId+1);maxSeenId++;addPending(x[1],x[2],x[3],x[4],x[5])}}
 function takeHostState(g){if(Array.isArray(g.back))for(const e of g.back)takeOrder(e);if(Array.isArray(g.log))for(const e of g.log)takeOrder(e);
   const iid=Number.isInteger(g.iid)?g.iid:maxSeenId;
   // the game only moves on to the host's tick once every order up to that point has arrived
   if(maxSeenId>=iid){if(Number.isInteger(g.tick))hostTick=Math.max(hostTick,g.tick);if(askedFrom){askedFrom=0;game?.presence({need:null}).catch(()=>{})}}
-  else if(askedFrom!==maxSeenId+1){askedFrom=maxSeenId+1;game?.presence({need:askedFrom}).catch(()=>{})}}
+  else if(askedFrom!==maxSeenId+1||Date.now()-askedAt>1500){askedFrom=maxSeenId+1;askedAt=Date.now();game?.presence({need:askedFrom}).catch(()=>{})}}
 const HOST_GRACE=25000;let hostLostAt=0,hostLostTm=0;
 // the host's own connection came back after a drop: send the latest state and relist the game
 function onNetBack(){if(mode!=='host'||!H_)return;publishHost();if(H_.phase==='lobby')announce({code:H_.code,n:nick,c:H_.players.length})}
@@ -1877,7 +1902,7 @@ function kickPlayer(peer){if(mode!=='host'||!H_||!peer||H_.kicked.includes(peer)
   if(H_.phase==='lobby'){H_.players=H_.players.filter(x=>x.p!==peer);announce({code:H_.code,n:nick,c:H_.players.length});renderRoomLobby()}
   publishHost();toast(H_.phase==='lobby'?`${name} was kicked.`:`${name} was kicked. Their realm stands idle.`)}
 function publishHost(){if(!game||!H_)return;
-  game.presence({n:nick,g:{phase:H_.phase,diff,map:H_.map,type:H_.type,seed:H_.seed,bots:H_.bots,players:H_.players,tm:H_.picking?hostSyncTeams():null,na:noAlly?1:0,zm:zombieMode?1:0,mi:miroOn?1:0,pick:H_.picking?1:0,pickLeft:H_.picking?Math.max(0,Math.ceil((H_.pickEnd-Date.now())/1000)):0,picks:H_.picking?H_.picks:null,rc:realCountries?1:0,more:H_.more?1:0,kick:H_.kicked,tick:simTick,log:H_.log,iid:H_.inputId,back:H_.backFrom>0?H_.hist.filter(e=>e[0]>=H_.backFrom).slice(0,300):null,ck:H_.ck}}).catch(()=>{})}
+  game.presence({n:nick,g:{v:BUILD,phase:H_.phase,diff,map:H_.map,type:H_.type,seed:H_.seed,bots:H_.bots,players:H_.players,tm:H_.picking?hostSyncTeams():null,na:noAlly?1:0,zm:zombieMode?1:0,mi:miroOn?1:0,pick:H_.picking?1:0,pickLeft:H_.picking?Math.max(0,Math.ceil((H_.pickEnd-Date.now())/1000)):0,picks:H_.picking?H_.picks:null,rc:realCountries?1:0,more:H_.more?1:0,kick:H_.kicked,tick:simTick,log:H_.log,iid:H_.inputId,back:H_.backFrom>0?H_.hist.filter(e=>e[0]>=H_.backFrom).slice(0,300):null,ck:H_.ck}}).catch(()=>{})}
 function newCode(){const a='abcdefghjkmnpqrstuvwxyz23456789';let s='';for(let i=0;i<5;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
 
 async function hostGame(){
@@ -1906,7 +1931,7 @@ function leaveOnline(){
   unsubs.forEach(u=>{try{u()}catch{}});unsubs=[];
   if(game){game.leave().catch(()=>{});game=null}
   if(mode==='host')announce(null);
-  mode='solo';H_=null;hostPeer=null;running=false;clearTimeout(joinTimer);
+  mode='solo';H_=null;hostPeer=null;running=false;resyncing=false;startArgs=null;clearTimeout(joinTimer);
 }
 
 function onGamePeers(ch){
@@ -1941,6 +1966,7 @@ function onGamePeers(ch){
         hostLostTm=setTimeout(()=>{if(hostLostAt&&mode==='client'){hostLostAt=0;hostGone(true)}},HOST_GRACE)}return}
     if(hostLostAt){hostLostAt=0;clearTimeout(hostLostTm);toast('Reconnected to the host.')}
     hostPeer=h.peer;const g=h.presence.g;
+    if(g.v!==BUILD){const c=clientCode;leaveOnline();showMenu();toast("The host has a different version of the game. Both of you refresh the page (Ctrl+Shift+R, or close and reopen it on a phone), then join again.");return}
     if(Array.isArray(g.kick)&&myPeer&&g.kick.includes(myPeer)){const c=clientCode;leaveOnline();try{sessionStorage.setItem('fw-kicked-'+c,'1')}catch{}showMenu();toast('The host kicked you from the game.');return}
     if(g.phase==='lobby'){if(screen==='waiting'||screen==='roomlobby')renderRoomLobbyClient(g)}
     else if(g.phase==='play'){
@@ -1948,12 +1974,13 @@ function onGamePeers(ch){
         const idx=Array.isArray(g.players)?g.players.findIndex(x=>x.p===myPeer):-1;
         if(idx<0){leaveOnline();showMenu();return toast("That game already started without you.")}
         diff=[0,1,2].includes(g.diff)?g.diff:1;realCountries=!!g.rc;noAlly=!!g.na;zombieMode=!!g.zm;miroOn=g.mi!==0;
-        startOnline(g.seed|0,mapById(g.type).id==='random'?'pangaea':mapById(g.type).id,g.players.map(x=>({n:String(x.n).slice(0,16),c:String(x.c||'')})),Math.max(0,Math.min(400,g.bots|0)),idx);
+        startArgs=[g.seed|0,mapById(g.type).id==='random'?'pangaea':mapById(g.type).id,g.players.map(x=>({n:String(x.n).slice(0,16),c:String(x.c||'')})),Math.max(0,Math.min(400,g.bots|0)),idx];resyncs=0;resyncing=false;
+        startOnline(...startArgs);
       }
       if(phase==='spawn'&&g.tm&&typeof g.tm==='object'){teamOf={};for(const k in g.tm.t||{})teamOf[+k]=+g.tm.t[k];teamReq=Array.isArray(g.tm.r)?g.tm.r.filter(x=>Array.isArray(x)).map(([a,b])=>[a|0,b|0]):[];renderTeamPanel()}
       if(phase==='spawn'){if(g.pick){pickEndLocal=Date.now()+(g.pickLeft|0)*1000;pickView=g.picks&&typeof g.picks==='object'?Object.entries(g.picks).map(([k,t])=>[+k,t|0]):[]}else beginPlay()}
       takeHostState(g);
-      if(Array.isArray(g.ck)&&ckLocal.has(g.ck[0])&&ckLocal.get(g.ck[0])!==g.ck[1]&&!desynced){desynced=true;toast("Your map drifted out of sync with the host. Rejoin if things look off.")}
+      if(!resyncing&&Array.isArray(g.ck)&&ckLocal.has(g.ck[0])&&ckLocal.get(g.ck[0])!==g.ck[1])startResync();
     }
   }
 }
@@ -2291,7 +2318,9 @@ function frame(now){
   if(mode==='client'){
     if(!running){acc=0}else{const behind=hostTick-simTick;
       // far behind (a slow phone, or back from a hiccup): jump most of the way at once
-      if(behind>50){let k=0;while(simTick<hostTick-4&&k<400&&running){runTick();k++}acc=0}
+      if(behind>50){let k=0;const t0=performance.now();while(simTick<hostTick-4&&k<(resyncing?3000:400)&&running&&(!resyncing||performance.now()-t0<250)){runTick();k++}acc=0;
+        if(resyncing){shots=[];floats=[];blasts=[]}}
+      if(resyncing&&hostTick>0&&simTick>=hostTick-5)resyncDone();
       else{const step=behind>10?45:behind>4?75:100;let k=0;
         while(acc>=step&&simTick<hostTick&&k<6&&running){acc-=step;runTick();k++}
         if(simTick>=hostTick)acc=Math.min(acc,100)}}}
