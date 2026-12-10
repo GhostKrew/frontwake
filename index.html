@@ -168,6 +168,32 @@ footer.bar{border-top-width:1px}
 .card p{margin:0;line-height:1.45;color:var(--muted);font-size:17px}
 .card ul.how{margin:0;padding-left:18px;color:var(--ink);line-height:1.5;font-size:16px}
 #stage:has(#overlay:not([hidden])) .zoom{display:none}
+/* alliance chat: a round button in the map's bottom-right corner that opens into a panel */
+.chat{position:absolute;right:max(14px,env(safe-area-inset-right,0px));bottom:14px;z-index:5}
+.chatbtn{position:relative;width:54px;height:54px;border-radius:50%;padding:0;display:grid;place-items:center;background:var(--panel);border:1px solid var(--line);color:var(--ink);box-shadow:0 6px 18px rgba(0,0,0,.4);cursor:pointer;transition:transform .15s,opacity .15s}
+.chatbtn:hover{transform:scale(1.06);border-color:var(--gold)}.chatbtn:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.chatbtn svg{width:26px;height:26px}.chatbtn.gone{opacity:0;transform:scale(.6);pointer-events:none}
+.cbadge{position:absolute;top:-6px;right:-4px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--gold);color:#1a1200;font:700 12px/22px var(--f-data);text-align:center;box-shadow:0 0 0 2px var(--sea)}
+.cbadge.pop{animation:cpop .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes cpop{0%{transform:scale(.3)}100%{transform:scale(1)}}
+.cpanel{position:absolute;right:0;bottom:0;width:min(330px,calc(100vw - 28px));height:min(400px,calc(100dvh - 340px));min-height:240px;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 36px rgba(0,0,0,.5);overflow:hidden;transform-origin:100% 100%}
+.cpanel.opening{animation:copen .22s cubic-bezier(.2,.9,.3,1.15)}.cpanel.closing{animation:copen .18s ease-in reverse forwards}
+@keyframes copen{0%{transform:scale(.16);border-radius:60px;opacity:.3}60%{opacity:1}100%{transform:scale(1);border-radius:12px;opacity:1}}
+.chead{display:flex;align-items:center;gap:8px;padding:10px 10px 8px 14px;border-bottom:1px solid var(--line)}
+.chead h3{margin:0;flex:1;font:700 18px/1 var(--f-display);letter-spacing:.02em}
+.chead button{width:32px;height:32px;padding:0;border-radius:50%;font-size:18px;line-height:1}
+.cwho{padding:6px 14px 8px;display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--line);max-height:58px;overflow-y:auto}
+.cchip{display:inline-flex;align-items:center;gap:5px;color:var(--ink)}.cchip i{width:9px;height:9px;border-radius:50%}
+.clist{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:7px;overscroll-behavior:contain}
+.cmsg{max-width:88%;align-self:flex-start;background:color-mix(in srgb,var(--sea) 70%,var(--panel));border:1px solid var(--line);border-radius:10px 10px 10px 3px;padding:6px 9px;font-size:13.5px;line-height:1.35;overflow-wrap:anywhere}
+.cmsg b{display:block;font:600 11px/1.3 var(--f-data);margin-bottom:2px}
+.cmsg.me{align-self:flex-end;border-radius:10px 10px 3px 10px;border-color:color-mix(in srgb,var(--gold) 45%,var(--line));background:color-mix(in srgb,var(--gold) 12%,var(--panel))}.cmsg.me b{color:var(--gold)}
+.cform{display:flex;gap:6px;padding:8px;border-top:1px solid var(--line)}
+.cform input{flex:1;min-width:0;font-size:16px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--sea);color:var(--ink)}
+.cform input:focus{outline:2px solid var(--gold);outline-offset:-1px}.cform button{padding:0 14px;border-radius:8px}
+.cform :disabled{opacity:.5}
+@media (prefers-reduced-motion:reduce){.cpanel.opening,.cpanel.closing,.cbadge.pop{animation:none}}
+
 .tutbtn{width:100%;background:transparent;border-style:dashed;color:var(--ink)}
 .tutstep{font-size:12px!important;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)!important;font-weight:700}
 .tuticons{display:flex;flex-wrap:wrap;gap:10px}
@@ -276,6 +302,23 @@ label.chk{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--li
 label.chk input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--gold);flex:none}
 label.chk span{display:flex;flex-direction:column;gap:2px}
 label.chk b{font-size:15px}label.chk small{font-size:13px;color:var(--muted);line-height:1.35}
+.zrow{display:flex;gap:8px;align-items:stretch}.zrow label.chk{flex:1}
+.gear{flex:none;width:48px;border-radius:10px;padding:0;display:grid;place-items:center;background:var(--sea);border:1px solid var(--line);color:var(--muted);cursor:pointer}
+.gear:hover,.gear[aria-expanded="true"]{color:var(--gold);border-color:var(--gold)}.gear svg{transition:transform .3s}.gear[aria-expanded="true"] svg{transform:rotate(60deg)}
+.zset{border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;margin-top:-10px;padding:14px 12px 12px;background:color-mix(in srgb,var(--sea) 80%,var(--panel));display:flex;flex-direction:column;gap:8px;transform-origin:top}
+.zset.zin{animation:zin .2s ease-out}@keyframes zin{from{opacity:0;transform:scaleY(.6)}to{opacity:1;transform:none}}
+.zlabel{font-size:12px;color:var(--muted);letter-spacing:.02em}
+.zseg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.zopt{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);text-align:left;min-height:44px;justify-content:center}
+.zopt b{font-size:14px}.zopt small{font-size:11.5px;color:var(--muted);font-weight:400}.zopt.on{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,var(--panel))}.zopt.on b{color:var(--gold)}
+.zpickwrap{position:relative}
+.zpick{width:100%;display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:8px;border:1px solid var(--gold);background:var(--panel);color:var(--ink);text-align:left;font-size:14px;min-height:44px}
+.zpick span{margin-left:auto;color:var(--muted)}.zpick i,.zmenu i{width:12px;height:12px;border-radius:50%;flex:none;box-shadow:0 0 0 1px rgba(0,0,0,.4)}
+.zmenu{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:5;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 26px rgba(0,0,0,.45);padding:4px;max-height:220px;overflow-y:auto;animation:zin .15s ease-out}
+.zmenu button{width:100%;display:flex;align-items:center;gap:8px;padding:9px 10px;border:0;border-radius:6px;background:none;color:var(--ink);text-align:left;font-size:14px;min-height:40px}
+.zmenu button:hover,.zmenu button:focus-visible,.zmenu button[aria-selected="true"]{background:color-mix(in srgb,var(--gold) 16%,transparent);outline:none}
+@media (prefers-reduced-motion:reduce){.zset.zin,.zmenu{animation:none}.gear svg{transition:none}}
+
 label.chk:has(input:focus-visible){outline:2px solid var(--gold);outline-offset:2px}
 .list li button.kick{padding:4px 10px;font-size:12px;border-radius:6px;color:var(--danger);border-color:color-mix(in srgb,var(--danger) 50%,var(--line));background:transparent}
 .list li button.kick:hover{background:color-mix(in srgb,var(--danger) 15%,transparent)}
@@ -316,6 +359,15 @@ label.chk:has(input:focus-visible){outline:2px solid var(--gold);outline-offset:
     <div id="banner" hidden>Tap land to make landfall · drag to pan</div>
     <button id="randSpot" type="button" hidden>🎲 Random spot</button>
     <div id="teamPanel" class="teamp" hidden></div>
+    <div id="chat" class="chat" hidden>
+      <button id="chatBtn" class="chatbtn" aria-label="Alliance chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 9.5h8M8 12.5h5" stroke-linecap="round"/></svg><span id="chatBadge" class="cbadge" hidden>0</span></button>
+      <section id="chatPanel" class="cpanel" aria-label="Alliance chat" hidden>
+        <div class="chead"><h3>Alliance chat</h3><button id="chatX" aria-label="Close chat">×</button></div>
+        <div id="chatWho" class="cwho"></div>
+        <div id="chatList" class="clist" aria-live="polite"></div>
+        <div id="chatForm" class="cform"><input id="chatIn" maxlength="160" autocomplete="off" enterkeyhint="send" placeholder="Message your alliance…" aria-label="Message"><button id="chatSend" class="primary" type="button">Send</button></div>
+      </section>
+    </div>
     <div id="overlay"><div class="card" id="card"></div></div>
   </main>
   <footer class="bar">
@@ -588,7 +640,11 @@ KINDS[TAC]={id:'tac',name:'Tactical Nuke',cost:15000,desc:'Small, fast bomb: wip
 KINDS[COBALT]={id:'cobalt',name:'Cobalt Bomb',cost:250000,desc:'Wipes out 32 tiles and spreads wasteland twice as far'};
 KINDS[TSAR]={id:'tsar',name:'Tsar Bomba',cost:800000,desc:'Needs a level 2 silo. Gigantic blast: wipes out everything within 85 tiles'};
 // SAM launcher: shoots down incoming bombs, MIRV warheads, bombers and troop planes near it
-const SAM=31,SAM_R=55,SAM_CD=300;KINDS[SAM]={id:'sam',name:'SAM Launcher',cost:25000,desc:'Shoots down one bomb or warhead falling on your land nearby, then reloads for 30 s'};
+const SAM=31,SAM_R=55,SAM_CD=300;// jets: 38 Interceptor, 39 Strike Jet, 40 Stealth Fighter (13 is the all-round Fighter); 41 = send a jet or warship somewhere
+KINDS[38]={id:'interceptor',name:'Interceptor',cost:3000,desc:'Very fast but fragile. Hunts bombers and troop planes first'};
+KINDS[39]={id:'strikejet',name:'Strike Jet',cost:3500,desc:'Tough ground-attack jet. Hunts warships and troop boats'};
+KINDS[40]={id:'stealth',name:'Stealth Fighter',cost:6000,desc:'Enemy jets only spot it up close. Hits hard'};
+KINDS[SAM]={id:'sam',name:'SAM Launcher',cost:25000,desc:'Shoots down one bomb or warhead falling on your land nearby, then reloads for 30 s'};
 const MAX_LV=5,UPG=new Set([1,2,3,4,5,8,12,15,18,SAM]);
 const UPG_TXT={31:'Each level reaches 10 tiles farther and reloads 3 s faster.',5:'Level 3 unlocks the MIRV.',1:'Each level adds +500 troop cap and +3 gold/s.',2:'Each level adds +8 gold/s.',3:'Each level adds +15 troops/s regrowth.',4:'Each level widens its protected area by 5 tiles.',
   8:'Each level sends trade ships more often.',12:'Each level sends trade planes more often.',15:'Each level adds +30 gold/s.',18:'Each level adds +4 gold/s and one more railroad.'};
@@ -599,7 +655,13 @@ function upgrade(id,tile){const i=bAt[tile];if(i<0)return false;const b=building
 function myBuildingNear(id,tile,r=6){const x0=tile%W,y0=(tile/W)|0;let best=null,bd=1e9;
   for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const x=x0+dx,y=y0+dy;if(x<0||y<0||x>=W||y>=H)continue;const j=bAt[y*W+x];if(j<0)continue;const b=buildings[j];if(b.dead||bOwner(b)!==id)continue;const d=dx*dx+dy*dy;if(d<bd){bd=d;best=b}}return best}
 const OIL_R=30,OIL_SEIZE=8,MAX_AIRLIFT=3;
-const isAir=k=>k===13,AIR={trade:{speed:3.2,hp:20},fighter:{speed:4,hp:70,range:10,dmg:14,cool:4},bomber:{speed:2.6,hp:80,r:10}};
+const isFighter=k=>k===13||k===38||k===39||k===40;
+// jet stats: speed (tiles/tick), hp, gun range, damage, reload ticks, damage factor vs aircraft / vs boats and ships, how far it looks for targets
+const FT={13:{speed:4,hp:70,range:10,dmg:14,cool:4,air:1,sea:.5,seek:40},
+  38:{speed:6,hp:45,range:12,dmg:13,cool:3,air:1.15,sea:0,seek:55,hunt:[14,16]},
+  39:{speed:3.6,hp:95,range:9,dmg:18,cool:5,air:.4,sea:1.4,seek:45,ships:true},
+  40:{speed:4.6,hp:60,range:11,dmg:20,cool:4,air:1,sea:.6,seek:40,stealth:true}};
+const isAir=isFighter,AIR={trade:{speed:3.2,hp:20},fighter:FT[13],bomber:{speed:2.6,hp:80,r:10}};
 const isBomb=k=>k===7||k===11||k===17||k===TAC||k===COBALT||k===TSAR,BOMB_R={7:26,11:50,17:16,34:13,35:32,36:85},BOMB_FALL={35:62},BOMB_SILO_LV={36:2},MIRV_MIN=20,MIRV_MAX=160,MIRV_SILO_LV=3;
 // warship stats by kind: hp, gun range (tiles), damage per shot, ticks between shots, tiles moved per tick
 const SHIPT={6:{hp:120,range:21,dmg:9,cool:6,speed:1,size:1},9:{hp:55,range:14,dmg:5,cool:3,speed:1.5,size:.8},10:{hp:340,range:36,dmg:26,cool:12,speed:.5,size:1.35}};
@@ -608,7 +670,7 @@ const NUKE_R=26,SHIP_HP=100;
 let planes=[],ships=[],missiles=[],blasts=[],traders=[],tradePaths=new Map(),shots=[],floats=[];let scorch=new Uint8Array(N);
 const FORT_R=22;
 let buildings=[];let bAt=new Int32Array(N).fill(-1),fortOwner=new Int16Array(N).fill(-1);
-const cap=n=>(100+n.tiles*6+n.e[1]*500)*(n.mega?(n.zombie?1.6:1.35):1)*(n.zfac?1+(n.zfac-1)*.6:1);
+const cap=n=>(100+n.tiles*6+n.e[1]*500)*(n.mega?(n.zombie?1.25:1.35):1)*(n.zfac?1+(n.zfac-1)*.6:1)*(n.pz?.9:1);
 const ready=b=>!b.dead&&!(b.done>simTick);
 const bOwner=b=>b.k===15?b.o:own[b.t];
 const costOf=(n,k)=>isBomb(k)||k===14||k===16?KINDS[k].cost:Math.round(KINDS[k].cost*(1+(k===5?1:isWar(k)?.5:.6)*n.b[k]));
@@ -628,12 +690,12 @@ function rigOk(id,tile){if(tile<0||tile>=N||land[tile])return false;const x0=til
   return near}
 function placeable(id,tile,k){if(k===15)return rigOk(id,tile);if(k===8)return shipSpot(id,tile)>=0&&canPlace(id,tile);return canPlace(id,tile)}
 function build(id,tile,k){const n=nat[id];if(!n||!n.alive||!KINDS[k]||tile<0||tile>=N)return false;const c=costOf(n,k);if(n.gold<c)return false;
-  if(isWar(k)){if(land[tile])return false;const pt=nearestPort(id,tile);if(!pt)return false;const w=pt.w;n.gold-=c;n.b[k]++;const T=SHIPT[k];ships.push({a:id,k,at:w,home:tile,tgt:tile,hp:T.hp,max:T.hp,stuck:0,cd:0,mv:0});return true}
+  if(isWar(k)){if(land[tile])return false;const pt=nearestPort(id,tile);if(!pt)return false;const w=pt.w;n.gold-=c;n.b[k]++;const T=SHIPT[k];ships.push({a:id,k,at:w,home:tile,tgt:tile,hp:T.hp,max:T.hp,stuck:0,cd:0,mv:0,uid:++uidN});return true}
   if(k===15){if(!rigOk(id,tile))return false;n.gold-=c;n.b[15]++;bAt[tile]=buildings.length;buildings.push({t:tile,k:15,o:id,done:simTick+bt(15)});return true}
   if(k===8){const w=shipSpot(id,tile);if(w<0||!canPlace(id,tile))return false;n.gold-=c;n.b[8]++;bAt[tile]=buildings.length;buildings.push({t:tile,k:8,w,cd:60+Math.floor(rng()*60),done:simTick+bt(8)});return true}
   if(k===12){if(!canPlace(id,tile))return false;n.gold-=c;n.b[12]++;bAt[tile]=buildings.length;buildings.push({t:tile,k:12,cd:80+Math.floor(rng()*80),done:simTick+bt(12)});return true}
-  if(k===13){if(own[tile]!==id)return false;const ap=nearestAirport(id,tile);if(!ap)return false;n.gold-=c;n.b[13]++;
-    planes.push({a:id,k:13,x:ap.t%W,y:(ap.t/W)|0,hx:ap.t%W,hy:(ap.t/W)|0,hp:AIR.fighter.hp,max:AIR.fighter.hp,cd:0,tx:-1,ty:-1});return true}
+  if(isFighter(k)){if(own[tile]!==id)return false;const ap=nearestAirport(id,tile);if(!ap)return false;n.gold-=c;n.b[k]++;
+    planes.push({a:id,k,x:ap.t%W,y:(ap.t/W)|0,hx:ap.t%W,hy:(ap.t/W)|0,hp:FT[k].hp,max:FT[k].hp,cd:0,tx:-1,ty:-1,uid:++uidN});return true}
   if(k===14){if(own[tile]===id||!land[tile]||allied(id,own[tile]))return false;const ap=nearestAirport(id,tile);if(!ap)return false;n.gold-=c;
     planes.push({a:id,k:14,x:ap.t%W,y:(ap.t/W)|0,hx:ap.t%W,hy:(ap.t/W)|0,tx:tile%W,ty:(tile/W)|0,hp:AIR.bomber.hp,max:AIR.bomber.hp,back:false});return true}
   if(k===17){const t=own[tile];if(t<0||t===id||allied(id,t)||!land[tile])return false;const from=nearestSilo(id,tile,MIRV_SILO_LV);if(from<0)return false;n.gold-=c;
@@ -645,14 +707,14 @@ function build(id,tile,k){const n=nat[id];if(!n||!n.alive||!KINDS[k]||tile<0||ti
     missiles.push({a:id,from,to:tile,t:0,r:BOMB_R[k],fall:BOMB_FALL[k]||0,dur:Math.min(k===TSAR?110:80,base+Math.round(Math.sqrt(dx*dx+dy*dy)/(k===TAC?28:20)))});return true}
   if(!canPlace(id,tile))return false;
   n.gold-=c;n.b[k]++;bAt[tile]=buildings.length;buildings.push({t:tile,k,done:simTick+bt(k)});return true}
-function recount(){for(const n of nat){n.b=new Array(32).fill(0);n.e=new Array(32).fill(0);n.f=new Array(32).fill(0)}fortOwner.fill(-1);
+function recount(){for(const n of nat){n.b=new Array(48).fill(0);n.e=new Array(48).fill(0);n.f=new Array(48).fill(0)}fortOwner.fill(-1);
   for(const s of ships){nat[s.a].b[s.k]++;nat[s.a].e[s.k]++}
-  for(const q of planes)if(q.k===13){nat[q.a].b[13]++;nat[q.a].e[13]++}
+  for(const q of planes)if(isFighter(q.k)){nat[q.a].b[q.k]++;nat[q.a].e[q.k]++}
   for(const b of buildings){if(b.dead)continue;const o=bOwner(b);if(o<0)continue;nat[o].b[b.k]++;if(!ready(b)&&!(b.lv>1))continue;nat[o].f[b.k]++;nat[o].e[b.k]+=ready(b)?lvOf(b):lvOf(b)-1;
     if(b.k===4){const FR=FORT_R+(lvOf(b)-1)*5,x=b.t%W,y=(b.t/W)|0;for(let dy=-FR;dy<=FR;dy++)for(let dx=-FR;dx<=FR;dx++){if(dx*dx+dy*dy>FR*FR)continue;
       const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=W||yy>=H)continue;const i=yy*W+xx;if(own[i]===o)fortOwner[i]=o}}}}
 
-function addNation(name,rgb,bot){nat.push({id:nat.length,name,rgb,troops:3000,gold:400,b:new Array(32).fill(0),tiles:0,coast:0,sx:0,sy:0,alive:true,e:new Array(32).fill(0),f:new Array(32).fill(0),grudge:{},allies:{},req:{},bot,cool:20+Math.floor(rng()*30),bcool:60+Math.floor(rng()*120)});borders.push(new Set())}
+function addNation(name,rgb,bot){nat.push({id:nat.length,name,rgb,troops:3000,gold:400,b:new Array(48).fill(0),tiles:0,coast:0,sx:0,sy:0,alive:true,e:new Array(48).fill(0),f:new Array(48).fill(0),grudge:{},allies:{},req:{},bot,cool:20+Math.floor(rng()*30),bcool:60+Math.floor(rng()*120)});borders.push(new Set())}
 const PRE=["Ash","Bren","Cal","Dun","Esk","Fer","Gal","Hal","Isel","Kad","Mor","Orr","Quill","Sable","Tarn","Uld","Vess","Wyn","Thal","Ren"];
 const SUF=["mark","vale","moor","reach","gard","holt","wick","ford","crest","lund","haven","fell","by","mere","stead","wold","hurst","shire","dale","port"];
 const botName=k=>k<NAMES.length?NAMES[k]:PRE[k%20]+SUF[(Math.floor(k/20)+k)%20];
@@ -662,6 +724,9 @@ let realCountries=true;try{realCountries=localStorage.getItem('frontwake-realc')
 let ctryList=[],useCountries=false;
 // match options picked in the Solo screen or the host lobby (online games use the host's choices)
 let noAlly=false,zombieMode=false;try{noAlly=localStorage.getItem('frontwake-noally')==='1';zombieMode=localStorage.getItem('frontwake-zombie')==='1'}catch{}
+// who is the horde: a bot, or one of the players (random or picked by the host)
+let zombieWho='bot',zombiePickMode='random',zombieTargetPeer='',zombieSetOpen=false,matchZombieHuman=-1;
+try{zombieWho=localStorage.getItem('frontwake-zwho')==='player'?'player':'bot';zombiePickMode=localStorage.getItem('frontwake-zpick')==='specific'?'specific':'random'}catch{}
 let matchNoAlly=false,matchZombie=false;let miroOn=true;try{miroOn=localStorage.getItem('frontwake-miro')!=='0'}catch{}
 function pickCountries(M){ctryList=[];if(!M.real||!M.geo)return;const [cx,cy,sc]=M.geo,sep=Math.max(9,Math.round(W/110)),taken=[];
   for(const [name,lon,lat,col] of COUNTRIES){const X=lon*Math.PI/180,Y=1.25*dlog(dtan(Math.PI/4+.4*lat*Math.PI/180));
@@ -674,16 +739,21 @@ function pickCountries(M){ctryList=[];if(!M.real||!M.geo)return;const [cx,cy,sc]
 const MIRO_CHANCE=.2;
 function maybeMiroslaw(){if(matchZombie||!miroOn)return;const bots=nat.filter(n=>n.bot&&!n.zombie);
   // solo maps reuse a fixed seed, so solo rolls its own dice; online uses the shared seed so every player agrees
-  const roll=mode==='solo'?Math.random:rng;if(tut||!bots.length||roll()>=MIRO_CHANCE)return;
+  const roll=mode==='solo'?soloRand:rng;if(tut||!bots.length||roll()>=MIRO_CHANCE)return;
   // prefer replacing a made-up realm over a real country
   const plain=bots.filter(n=>n.home===undefined),pool=plain.length?plain:bots,m=pool[Math.floor(roll()*pool.length)];
   m.name='Miroslaw';m.rgb=[128,22,44];m.mega=true;delete m.doc;m.troops=7000;m.gold=3000;delete m.home}
-function maybeZombie(){if(!matchZombie||tut)return;const humans=nat.filter(n=>!n.bot),H=Math.max(1,humans.length);
-  addNation('Zombie Horde',[92,160,64],true);const z=nat[nat.length-1];
-  z.zombie=true;z.mega=true;z.zfac=1+.6*(H-1);z.troops=9000*H;z.gold=4000*H;
+function maybeZombie(){if(!matchZombie||tut||nat.some(n=>n.zombie))return;const humans=nat.filter(n=>!n.bot);
+  const zh=matchZombieHuman;let z,living=humans;
+  if(zh>=0&&zh<humans.length){
+    // a player becomes the horde: a bit weaker than the bot horde, and it scales with how many people it has to beat
+    z=humans[zh];living=humans.filter(n=>n!==z);const Hs=Math.max(1,living.length);
+    z.zombie=true;z.mega=true;z.pz=true;z.zfac=1+.4*(Hs-1);z.troops=4700*Hs;z.gold=2500*Hs;z.rgb=[92,160,64];z.name=('Zombie '+z.name).slice(0,22)}
+  else{const H=Math.max(1,humans.length);addNation('Zombie Horde',[92,160,64],true);z=nat[nat.length-1];
+    z.zombie=true;z.mega=true;z.zfac=1+.4*(H-1);z.troops=5500*H;z.gold=3000*H}
   // the living fight side by side
-  for(const a of humans)for(const b of humans)if(a!==b){a.allies[b.id]=true;b.allies[a.id]=true}}
-function zombieWarn(){if(nat.some(n=>n.zombie&&n.alive))setTimeout(()=>toast(`The Zombie Horde has risen${nat.filter(n=>!n.bot).length>1?'. Work together':''} — destroy it before it eats the world!`),900)}
+  for(const a of living)for(const b of living)if(a!==b){a.allies[b.id]=true;b.allies[a.id]=true}}
+function zombieWarn(){const Z=nat.find(n=>n.zombie&&n.alive);if(!Z)return;setTimeout(()=>toast(Z.pz&&ctrlOf(P)===Z.id?'You are the Zombie Horde. Overrun the world!':Z.pz?`${Z.name.replace(/^Zombie /,'')} has become the Zombie Horde${nat.filter(n=>!n.bot&&!n.zombie).length>1?'. Work together':''} — destroy them!`:`The Zombie Horde has risen${nat.filter(n=>!n.bot).length>1?'. Work together':''} — destroy it before it eats the world!`),900)}
 function miroWarn(){zombieWarn();if(matchZombie)return;if(nat.some(n=>n.mega&&n.alive))setTimeout(()=>toast('Warning: Miroslaw is in this world. He grows much faster than other realms and picks fights with everyone.'),600)}
 // ---------- war doctrines: on real-world maps each country fights in a style drawn from its military history ----------
 const DOC={
@@ -705,13 +775,13 @@ const DOC_OF={"United Kingdom":"naval","Japan":"naval","Spain":"naval","Portugal
 const docOf=b=>b.doc||DOC.balanced;
 function addBot(k){const C=useCountries&&ctryList[k];if(C){addNation(C.name,C.rgb,true);const n=nat[nat.length-1];n.home=C.home;n.doc=DOC[DOC_OF[C.name]||'balanced'];return}
   addNation(botName(k),hsl((k*137.5+190)%360,34,50),true)}
-function setup(seedV,type,humans,bots){
+function setup(seedV,type,humans,bots){chatGenV=(chatGenV|0)+1; // a new match: the chat starts empty
   seed=seedV;rng=mulberry32(seed);genMap(seed,type);resetCam();playOn=false;matchNoAlly=noAlly&&!tut;matchZombie=zombieMode&&!tut;useCountries=realCountries&&!tut&&!!mapById(type).real;if(useCountries)pickCountries(mapById(type));else ctryList=[];own.fill(-1);bflag.fill(0);scorch.fill(0);dmark.fill(0);dlist=[];qh=qStart=qEnd=0;
   nat=[];borders=[];attacks=[];boats=[];uidN=0;ships=[];planes=[];rails=[];repairs=[];railRR=0;traders=[];tradePaths=new Map();shots=[];floats=[];missiles=[];blasts=[];buildings=[];bAt.fill(-1);fortOwner.fill(-1);pending=new Map();simTick=0;dirty=true;
   // a human is a name, or {n,c} with the colour they picked
   humans.forEach((h,k)=>{const n=typeof h==='string'?h:String(h.n||'Player').slice(0,16),c=typeof h==='object'&&COLOR_OK.test(h.c||'')?hexRGB(h.c):HUMAN[k%HUMAN.length];addNation(n,c,false)});
   for(let b=0;b<bots;b++)addBot(b);
-  maybeMiroslaw();maybeZombie();
+  maybeMiroslaw();if(mode!=='solo')maybeZombie();
 }
 
 let bflag=new Uint8Array(N);
@@ -805,7 +875,7 @@ function mergeRealms(a,b){const A=nat[a],B=nat[b];if(!A||!B||!A.alive||!B.alive|
   if(!K.bot&&!G.bot||K.bot!==G.bot)K.name=`${K.name} & ${G.name}`.slice(0,34);
   K.bot=K.bot&&G.bot;K.members=(K.members||[keep]).concat(G.members||[gone]);
   G.mergedInto=keep;G.alive=false;G.troops=0;G.gold=0;recount()}
-function joinTeam(id,lead){const G=nat[id],K=nat[lead];if(!G||!K||id===lead||G.mergedInto!==undefined||!K.alive)return;
+function joinTeam(id,lead){const G=nat[id],K=nat[lead];if(!G||!K||id===lead||G.mergedInto!==undefined||!K.alive||G.zombie||K.zombie)return;
   if(G.tiles>0){mergeRealms(lead,id);return}
   K.troops+=G.troops;K.gold+=G.gold;K.name=`${K.name} & ${G.name}`.slice(0,34);K.members=(K.members||[lead]).concat(G.members||[id]);
   for(const o in G.allies){const q=+o;if(q!==lead&&nat[q]){K.allies[q]=true;nat[q].allies[lead]=true}if(nat[q])delete nat[q].allies[id]}
@@ -891,6 +961,11 @@ function launchAirlift(id,tile,troops){if(!land[tile]||own[tile]===id)return fal
 const boatTile=b=>b.path[Math.min(b.path.length-1,Math.floor(b.pos))];
 const d2=(a,b)=>{const dx=a%W-b%W,dy=((a/W)|0)-((b/W)|0);return dx*dx+dy*dy};
 function fire(s,tgtTile,dmgTo){const T=SHIPT[s.k];dmgTo.hp-=T.dmg;s.cd=T.cool;shots.push({a:s.at,b:tgtTile,at:performance.now(),big:s.k===10})}
+function seaPath(from,to){if(land[from]||land[to])return null;const fx=from%W,fy=(from/W)|0,tx=to%W,ty=(to/W)|0,m=80,x0=Math.max(0,Math.min(fx,tx)-m),x1=Math.min(W-1,Math.max(fx,tx)+m),y0=Math.max(0,Math.min(fy,ty)-m),y1=Math.min(H-1,Math.max(fy,ty)+m);
+  bstamp++;const q=[from];bseen[from]=bstamp;bpar[from]=-1;let found=false;
+  for(let h=0;h<q.length;h++){const w=q[h];if(w===to){found=true;break}
+    for(let k=0;k<4;k++){const n=nbs[w*4+k];if(n<0||land[n]||bseen[n]===bstamp)continue;const x=n%W,y=(n/W)|0;if(x<x0||x>x1||y<y0||y>y1)continue;bseen[n]=bstamp;bpar[n]=w;q.push(n)}}
+  if(!found)return null;const path=[];for(let c=to;c>=0;c=bpar[c])path.push(c);return path.reverse()}
 function stepShips(){
   for(const s of ships){s.prev=s.at;if(s.hp<=0)continue;const T=SHIPT[s.k],R2=T.range*T.range;if(s.cd>0)s.cd--;
     let chase=-1,cd=Math.max(900,R2*2.5),shotTgt=null,shotTile=-1,sd=1e9;
@@ -901,11 +976,13 @@ function stepShips(){
     if(!shotTgt)for(const o of ships){if(o===s||o.a===s.a||o.hp<=0||allied(o.a,s.a))continue;const d=d2(s.at,o.at);if(d<=R2&&d<sd){sd=d;shotTgt=o;shotTile=o.at}if(d<cd){cd=d;chase=o.at}}
     if(shotTgt&&s.cd<=0)fire(s,shotTile,shotTgt);
     // move: chase, else patrol near home; hold position when a target is well inside gun range
-    const hold=shotTgt&&sd<R2*.5;
-    if(chase>=0&&!hold)s.tgt=chase;
+    const hold=shotTgt&&sd<R2*.5&&!s.path;
+    if(s.path){s.tgt=-1}
+    else if(chase>=0&&!hold)s.tgt=chase;
     else if(!shotTgt&&(s.tgt<0||s.tgt===s.at||s.stuck>8)){s.stuck=0;s.tgt=-1;const hx=s.home%W,hy=(s.home/W)|0;
       for(let t=0;t<12;t++){const x=hx+Math.round((rng()-.5)*120),y=hy+Math.round((rng()-.5)*120);if(x<0||y<0||x>=W||y>=H)continue;const i=y*W+x;if(!land[i]){s.tgt=i;break}}}
-    if(s.tgt>=0&&!hold){s.mv+=T.speed;while(s.mv>=1){s.mv--;let best=s.at,bd=d2(s.at,s.tgt);for(let k=0;k<4;k++){const n=nbs[s.at*4+k];if(n>=0&&!land[n]){const d=d2(n,s.tgt);if(d<bd){bd=d;best=n}}}
+    if(s.path){s.mv+=T.speed;while(s.mv>=1&&s.path){s.mv--;s.pi++;if(s.pi>=s.path.length){s.home=s.at;s.path=null;s.tgt=-1;break}s.at=s.path[s.pi]}}
+    else if(s.tgt>=0&&!hold){s.mv+=T.speed;while(s.mv>=1){s.mv--;let best=s.at,bd=d2(s.at,s.tgt);for(let k=0;k<4;k++){const n=nbs[s.at*4+k];if(n>=0&&!land[n]){const d=d2(n,s.tgt);if(d<bd){bd=d;best=n}}}
       if(best===s.at){s.stuck++;s.mv=0;break}s.at=best}}}
   ships=ships.filter(s=>s.hp>0&&nat[s.a].alive);boats=boats.filter(b=>b.hp>0)}
 // ---------- trade ----------
@@ -941,14 +1018,24 @@ function stepAir(){
     else if(q.k===16){if(flyTo(q,q.tx,q.ty,2.4)){q.hp=0;landTroops(q.a,q.dest,q.troops)}}
     else if(q.k===14){if(!q.back){if(flyTo(q,q.tx,q.ty,AIR.bomber.speed)){airStrike(q.a,q.tx,q.ty,AIR.bomber.r);q.back=true}}
       else if(flyTo(q,q.hx,q.hy,AIR.bomber.speed))q.hp=0}
-    else if(q.k===13){const F=AIR.fighter;if(q.cd>0)q.cd--;
-      let tgt=null,td=40*40;
-      for(const o of planes){if(o.a===q.a||o.hp<=0||allied(o.a,q.a))continue;const d=pd2(q,o.x,o.y);if(d<td){td=d;tgt=o}}
-      if(tgt){if(td<=F.range*F.range&&q.cd<=0){tgt.hp-=F.dmg;q.cd=F.cool;shots.push({a:Math.round(q.y)*W+Math.round(q.x),b:Math.round(tgt.y)*W+Math.round(tgt.x),at:performance.now()})}
-        if(td>16)flyTo(q,tgt.x,tgt.y,F.speed)}
-      else{let bt=null,bd=F.range*F.range;for(const b of boats){if(b.a===q.a||allied(b.a,q.a))continue;const t=boatTile(b),d=pd2(q,t%W,(t/W)|0);if(d<bd){bd=d;bt=b}}
-        if(bt&&q.cd<=0){bt.hp-=F.dmg*.5;q.cd=F.cool;const t=boatTile(bt);shots.push({a:Math.round(q.y)*W+Math.round(q.x),b:t,at:performance.now()})}
-        if(q.tx<0||flyTo(q,q.tx,q.ty,F.speed*.6)){q.tx=Math.max(0,Math.min(W-1,q.hx+Math.round((rng()-.5)*130)));q.ty=Math.max(0,Math.min(H-1,q.hy+Math.round((rng()-.5)*130)))}}}}
+    else if(isFighter(q.k)){const F=FT[q.k];if(q.cd>0)q.cd--;const R2=F.range*F.range;
+      // air target: nearest enemy plane it can see (stealth jets only show up within 12 tiles); interceptors favour bombers and troop planes
+      let tgt=null,tsc=F.seek*F.seek,td=0;
+      if(F.air>0)for(const o of planes){if(o.a===q.a||o.hp<=0||allied(o.a,q.a))continue;const d=pd2(q,o.x,o.y);if(FT[o.k]&&FT[o.k].stealth&&d>144)continue;
+        const sc=F.hunt&&F.hunt.includes(o.k)?d*.35:d;if(sc<tsc){tsc=sc;tgt=o;td=d}}
+      // sea target: boats in gun range, or for strike jets any boat or warship it can find
+      let st=null,stt=-1,sd=F.ships?F.seek*F.seek:R2;
+      if(F.sea>0){for(const b of boats){if(b.a===q.a||b.hp<=0||allied(b.a,q.a))continue;const t=boatTile(b),d=pd2(q,t%W,(t/W)|0);if(d<sd){sd=d;st=b;stt=t}}
+        if(F.ships)for(const o of ships){if(o.a===q.a||o.hp<=0||allied(o.a,q.a))continue;const d=pd2(q,o.at%W,(o.at/W)|0);if(d<sd){sd=d;st=o;stt=o.at}}}
+      const from=Math.round(q.y)*W+Math.round(q.x);
+      if(q.cd<=0){const seaFirst=F.ships&&st&&sd<=R2;
+        if(!seaFirst&&tgt&&td<=R2){tgt.hp-=F.dmg*F.air;q.cd=F.cool;shots.push({a:from,b:Math.round(tgt.y)*W+Math.round(tgt.x),at:performance.now()})}
+        else if(st&&sd<=R2){st.hp-=F.dmg*F.sea*(st.at!==undefined?.6:1);q.cd=F.cool;shots.push({a:from,b:stt,at:performance.now(),big:F.ships})}}
+      // where to fly: a spot its owner sent it to, else the hunt, else patrol around home
+      if(q.mx!==undefined){if(flyTo(q,q.mx,q.my,F.speed)){q.hx=q.mx;q.hy=q.my;delete q.mx;delete q.my;q.tx=-1}}
+      else if(F.ships&&st){if(sd>16)flyTo(q,stt%W,(stt/W)|0,F.speed)}
+      else if(tgt){if(td>16)flyTo(q,tgt.x,tgt.y,F.speed)}
+      else if(q.tx<0||flyTo(q,q.tx,q.ty,F.speed*.6)){q.tx=Math.max(0,Math.min(W-1,q.hx+Math.round((rng()-.5)*130)));q.ty=Math.max(0,Math.min(H-1,q.hy+Math.round((rng()-.5)*130)))}}}
   planes=planes.filter(q=>q.hp>0&&nat[q.a].alive)}
 function stepRigs(){if(simTick%5)return;
   for(const b of buildings){if(b.dead||b.k!==15)continue;if(b.o>=0&&!nat[b.o].alive)b.o=-1;
@@ -1042,7 +1129,9 @@ function detonate(a,c,R,fall=0){
   blasts.push({c,r:R,at:performance.now()})}
 
 // the one way any player's order enters the simulation
-function applyInput(id,tile,r,k){id=ctrlOf(id);if(k===37){joinTeam(id,ctrlOf(tile));return}if(k===32||k===33)return;
+function applyInput(id,tile,r,k){id=ctrlOf(id);if(k===37){joinTeam(id,ctrlOf(tile));return}
+  if(k===41){const q=planes.find(p=>p.uid===r&&p.a===id&&isFighter(p.k)&&p.hp>0);if(q){q.mx=tile%W;q.my=(tile/W)|0;return}
+    const sh=ships.find(x=>x.uid===r&&x.a===id&&x.hp>0);if(sh){const path=seaPath(sh.at,tile);if(path){sh.path=path;sh.pi=0;sh.mv=0}else if(id===P)note("Your ship can't find a sea route there.")}return}if(k===32||k===33)return;
   if(k===27){landHuman(id,tile);return}
   if(k===29){const t=tile-1,x=attacks.find(a=>a.a===id&&a.t===t);if(!x)return;attacks.splice(attacks.indexOf(x),1);nat[id].troops+=x.troops;
     if(id===P)note(`Retreated. ${fmt(x.troops)} troops came home.`);return}
@@ -1053,7 +1142,7 @@ function applyInput(id,tile,r,k){id=ctrlOf(id);if(k===37){joinTeam(id,ctrlOf(til
   if(k===17){build(id,tile,17);return}
   if(k>=20&&k<=25){if(tile>=0&&tile<nat.length)diplomacy(id,tile,k,r);return}
   if(k===16&&land[tile]&&allied(id,own[tile]))return;if(k===16){const n=nat[id];if(!n||!n.alive)return;const send=Math.floor(n.troops*r/100);if(send>=5&&launchAirlift(id,tile,send))n.troops-=send;return}
-  if((k>=1&&k<=15)||k===18||k===SAM||(k>=TAC&&k<=TSAR)){build(id,tile,k);return}const n=nat[id];if(!n||!n.alive||tile<0||tile>=N||!land[tile])return;const t=own[tile];
+  if((k>=1&&k<=15)||k===18||k===SAM||(k>=TAC&&k<=TSAR)||(k>=38&&k<=40)){build(id,tile,k);return}const n=nat[id];if(!n||!n.alive||tile<0||tile>=N||!land[tile])return;const t=own[tile];
   if(t===id||allied(id,t))return;const send=Math.floor(n.troops*r/100);if(send<5)return;
   if(landReach(id,tile)){n.troops-=send;launch(id,t,send,tile%W,(tile/W)|0)}
   else if(launchBoat(id,tile,send))n.troops-=send}
@@ -1095,7 +1184,7 @@ function botBuild(b){
     if(t>=0){const x=t%W,y=(t/W)|0;for(let s2=0;s2<8;s2++){const xx=Math.max(0,Math.min(W-1,x+Math.round((rng()-.5)*56))),yy=Math.max(0,Math.min(H-1,y+Math.round((rng()-.5)*56))),i=yy*W+xx;if(canPlace(b.id,i)){build(b.id,i,12);return}}}}
   if(b.tiles>2000&&b.b[SAM]<(FORTW>=2?2:1)+Math.floor(b.tiles/6000)&&rng()<.06*FORTW&&b.gold>=costOf(b,SAM)*1.3){const mine=buildings.filter(x=>!x.dead&&x.k!==SAM&&own[x.t]===b.id);
     if(mine.length){const c=mine[Math.floor(rng()*mine.length)].t,x=c%W,y=(c/W)|0;for(let s2=0;s2<10;s2++){const xx=Math.max(0,Math.min(W-1,x+Math.round((rng()-.5)*40))),yy=Math.max(0,Math.min(H-1,y+Math.round((rng()-.5)*40))),i=yy*W+xx;if(canPlace(b.id,i)){build(b.id,i,SAM);return}}}}
-  if(b.e[12]>0&&b.b[13]<(AIRW>=2?4:2)&&rng()<.08*AIRW&&b.gold>=costOf(b,13)*1.3){const ap=buildings.find(x=>ready(x)&&x.k===12&&own[x.t]===b.id);if(ap){build(b.id,ap.t,13);return}}
+  if(b.e[12]>0&&b.b[13]+b.b[38]+b.b[39]+b.b[40]<(AIRW>=2?4:2)&&rng()<.08*AIRW){const fk=[13,13,38,39,40][Math.floor(rng()*5)];if(b.gold>=costOf(b,fk)*1.3){const ap=buildings.find(x=>ready(x)&&x.k===12&&own[x.t]===b.id);if(ap){build(b.id,ap.t,fk);return}}}
   if(b.e[12]>0&&rng()<DF().nukeChance*2*AIRW&&b.gold>=costOf(b,14)*1.5){let tgt=null;for(const o of nat)if(o.alive&&o.id!==b.id&&angry(b,o.id)&&!allied(b.id,o.id)&&(!tgt||o.tiles>tgt.tiles))tgt=o;
     if(tgt&&borders[tgt.id].size){let idx=Math.floor(rng()*borders[tgt.id].size);for(const i of borders[tgt.id]){if(idx--<=0){build(b.id,i,14);break}}return}}
   const myPort=buildings.find(x=>ready(x)&&x.k===8&&own[x.t]===b.id);
@@ -1142,7 +1231,7 @@ function botThink(b){
   botDiplo(b);botWar(b);
   botBuild(b);
   const dc=docOf(b);
-  if(--b.cool>0)return;b.cool=Math.max(3,Math.round((DF().coolMin+Math.floor(rng()*DF().coolRange))*(dc.tempo||1)));if(b.mega)b.cool=Math.ceil(b.cool*(b.zombie?.45:.6));
+  if(--b.cool>0)return;b.cool=Math.max(3,Math.round((DF().coolMin+Math.floor(rng()*DF().coolRange))*(dc.tempo||1)));if(b.mega)b.cool=Math.ceil(b.cool*(b.zombie?.62:.6));
   let atWar=false;for(const o in b.grudge)if(b.grudge[o]>simTick&&nat[o]&&nat[o].bot&&nat[o].alive){atWar=true;break}
   if(atWar)b.cool=Math.ceil(b.cool*.5);
   if(b.troops<cap(b)*(atWar?.15:.3))return;
@@ -1159,10 +1248,10 @@ function botThink(b){
   if(seen.has(-1)&&rng()<(anyMad?.08:(dc.expand||.75)))target=-1;
   else{const myD=b.troops/Math.max(1,b.tiles);let best=1e9;
     const picky=!b.mega&&rng()>=DF().unprov*(dc.aggr??1);
-    for(const [o] of seen){if(o<0||allied(b.id,o)||(tut&&o===P))continue;const mad=angry(b,o);if(picky&&!mad)continue;const d=nat[o];const s=(d.troops/Math.max(1,d.tiles))/myD+rng()*.6-(b.zombie&&!d.bot?.8:0)+DF().pBias-(mad?.9:0);if(s<best){best=s;target=o}}
+    for(const [o] of seen){if(o<0||allied(b.id,o)||(tut&&o===P))continue;const mad=angry(b,o);if(picky&&!mad)continue;const d=nat[o];const s=(d.troops/Math.max(1,d.tiles))/myD+rng()*.6-(b.zombie&&!d.bot?.5:0)+DF().pBias-(mad?.9:0);if(s<best){best=s;target=o}}
     if(best>DF().thr+(dc.thr||0))target=seen.has(-1)?-1:null}
   if(target===null)return;
-  const send=b.troops*(DF().sendMin+rng()*DF().sendRange+(b.mega?(b.zombie?.12:.08):0)+(dc.mass||0));b.troops-=send;const f=seen.get(target);
+  const send=b.troops*(DF().sendMin+rng()*DF().sendRange+(b.mega?(b.zombie?.07:.08):0)+(dc.mass||0));b.troops-=send;const f=seen.get(target);
   launch(b.id,target,send,f%W,(f/W)|0)
 }
 
@@ -1172,8 +1261,8 @@ function runTick(){
   const list=pending.get(simTick);if(list){for(const [n,t,r,k] of list)applyInput(n,t,r,k|0);pending.delete(simTick)}
   if(nat[P]&&nat[P].mergedInto!==undefined){P=ctrlOf(P);updateUI()}
   recount();
-  for(const n of nat){if(!n.alive)continue;const m=cap(n);const bm=n.bot?DF():null;if(n.troops<m)n.troops+=(1+n.tiles*.012+n.e[3]*1.5)*(1-n.troops/m)*(bm?bm.regen:1)*(n.mega?(n.zombie?2.2:1.7):1)*(n.zfac||1);
-    n.gold+=(1+n.tiles*.005+n.e[1]*.3+n.e[2]*.8+n.e[15]*3+n.e[18]*.4)*(bm?bm.gold:1)*(n.mega?(n.zombie?2.2:1.7):1)*(n.zfac||1)}
+  for(const n of nat){if(!n.alive)continue;const m=cap(n);const bm=n.bot?DF():null;if(n.troops<m)n.troops+=(1+n.tiles*.012+n.e[3]*1.5)*(1-n.troops/m)*(bm?bm.regen:1)*(n.mega?(n.zombie?1.45:1.7):1)*(n.zfac||1)*(n.pz?.88:1);
+    n.gold+=(1+n.tiles*.005+n.e[1]*.3+n.e[2]*.8+n.e[15]*3+n.e[18]*.4)*(bm?bm.gold:1)*(n.mega?(n.zombie?1.45:1.7):1)*(n.zfac||1)*(n.pz?.88:1)}
   for(const n of nat)if(n.alive&&n.bot)botThink(n);
   attacks=attacks.filter(stepAttack);
   if(simTick%CREEP_EVERY===0)creep();
@@ -1199,7 +1288,12 @@ function checkEnd(){
   const alive=nat.filter(n=>n.alive);
   // after choosing Keep playing, nobody can win again: the match runs until you leave (or fall)
   if(playOn){if(!nat[P].alive&&!shownDead){shownDead=true;if(mode==='solo')return end(false,'Your last province fell.');showDead()}return}
-  if(matchZombie){const Z=nat.find(n=>n.zombie);const people=nat.filter(n=>!n.bot);
+  if(matchZombie){const Z=nat.find(n=>n.zombie);const people=nat.filter(n=>!n.bot&&!n.zombie);
+    if(Z&&Z.pz&&ctrlOf(P)===Z.id){ // you are the horde
+      if(!Z.alive)return end(false,'Your horde was wiped out.');
+      const foes=people.length?people:nat.filter(n=>n.id!==Z.id);
+      if(!foes.some(n=>n.alive)||Z.tiles/totalLand>=.7)return end(true,null,false,'horde');
+      return}
     if(Z&&!Z.alive&&people.some(n=>n.alive))return end(true,null,false,'zombie');
     if(Z&&Z.alive&&!people.some(n=>n.alive))return end(false,'The Zombie Horde overran everyone.');
     if(Z&&Z.alive&&Z.tiles/totalLand>=.7)return end(false,'The Zombie Horde swallowed most of the world.');
@@ -1338,10 +1432,21 @@ function drawShips(alpha){
     const hx=lerp(x0,x1,Math.min(1,k*1.6)),hy=lerp(y0,y1,Math.min(1,k*1.6));ctx.strokeStyle=`rgba(255,226,150,${1-k})`;ctx.lineWidth=q.big?2.5:1.5;
     ctx.beginPath();ctx.moveTo(lerp(x0,x1,Math.max(0,k*1.6-.35)),lerp(y0,y1,Math.max(0,k*1.6-.35)));ctx.lineTo(hx,hy);ctx.stroke();
     if(k>.55){ctx.fillStyle=`rgba(255,180,90,${(1-k)*2})`;ctx.beginPath();ctx.arc(x1,y1,(q.big?5:3)*(1+k),0,Math.PI*2);ctx.fill()}}
+  // where your jets and warships are headed, and the one you've picked
+  if(nat[P]){const me=ctrlOf(P);ctx.save();ctx.setLineDash([4,5]);ctx.lineWidth=1.5;ctx.strokeStyle='rgba(242,193,78,.5)';
+    for(const q of planes)if(q.a===me&&q.mx!==undefined){ctx.beginPath();ctx.moveTo(ox+(q.x+.5)*scale,oy+(q.y+.5)*scale);ctx.lineTo(ox+(q.mx+.5)*scale,oy+(q.my+.5)*scale);ctx.stroke()}
+    for(const v of ships)if(v.a===me&&v.path){ctx.beginPath();ctx.moveTo(ox+(v.at%W+.5)*scale,oy+(((v.at/W)|0)+.5)*scale);
+      for(let k=v.pi+6;k<v.path.length+6;k+=6){const t=v.path[Math.min(k,v.path.length-1)];ctx.lineTo(ox+(t%W+.5)*scale,oy+(((t/W)|0)+.5)*scale)}ctx.stroke()}
+    const u=findSel();
+    if(u){const ux=u.at!==undefined?u.at%W:u.x,uy=u.at!==undefined?(u.at/W)|0:u.y,x=ox+(ux+.5)*scale,y=oy+(uy+.5)*scale,R=Math.max(14,scale*2.4)+Math.sin(now/180)*2;
+      ctx.setLineDash([]);ctx.lineWidth=2;ctx.strokeStyle='#f2c14e';ctx.beginPath();ctx.arc(x,y,R,0,Math.PI*2);ctx.stroke();
+      if(ptrXY){ctx.setLineDash([2,4]);ctx.strokeStyle='rgba(242,193,78,.85)';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(ptrXY[0],ptrXY[1]);ctx.stroke()}}
+    else if(selUnit)selUnit=null;
+    ctx.restore()}
   // aircraft
   for(const q of planes){const px=q.px??q.x,py=q.py??q.y,fx=lerp(px,q.x,alpha),fy=lerp(py,q.y,alpha),x=ox+(fx+.5)*scale,y=oy+(fy+.5)*scale;if(x<-30||y<-30||x>vw+30||y>vh+30)continue;
-    const hd=Math.atan2(q.y-py,q.x-px)||0,c=nat[q.a].rgb,z=q.k===14||q.k===16?Math.max(12,Math.min(24,scale*3.6)):q.k===13?Math.max(10,Math.min(18,scale*2.8)):Math.max(9,Math.min(15,scale*2.3));
-    ctx.save();ctx.translate(x,y);ctx.rotate(hd);ctx.fillStyle=q.k===0||q.k===16?`rgb(${c[0]},${c[1]},${c[2]})`:'#4b565d';ctx.strokeStyle='#08141e';ctx.lineWidth=1.2;drawIcon(ctx,q.k===0?15:q.k,0,0,z);
+    const hd=Math.atan2(q.y-py,q.x-px)||0,c=nat[q.a].rgb,z=q.k===14||q.k===16?Math.max(12,Math.min(24,scale*3.6)):isFighter(q.k)?Math.max(10,Math.min(18,scale*2.8)):Math.max(9,Math.min(15,scale*2.3));
+    ctx.save();ctx.translate(x,y);ctx.rotate(hd);if(q.k===40&&ctrlOf(P)!==q.a)ctx.globalAlpha=.45;ctx.fillStyle=q.k===0||q.k===16?`rgb(${c[0]},${c[1]},${c[2]})`:q.k===40?'#2b3236':'#4b565d';ctx.strokeStyle='#08141e';ctx.lineWidth=1.2;drawIcon(ctx,q.k===0?15:q.k,0,0,z);
     if(q.k!==0&&q.k!==16){ctx.fillStyle=`rgb(${c[0]},${c[1]},${c[2]})`;ctx.fillRect(-z*.35,-z*.08,z*.5,z*.16)}else{ctx.fillStyle='#f2c14e';ctx.beginPath();ctx.arc(0,0,z*.12,0,Math.PI*2);ctx.fill()}
     ctx.restore();
     if(q.k===16){ctx.font=`600 ${Math.max(9,z*.6)}px "IBM Plex Mono", monospace`;ctx.textAlign='center';ctx.textBaseline='top';ctx.lineWidth=3;ctx.strokeStyle='rgba(8,20,30,.8)';ctx.fillStyle='#f1f5f6';ctx.strokeText(fmt(q.troops),x,y+z*.55);ctx.fillText(fmt(q.troops),x,y+z*.55)
@@ -1413,6 +1518,9 @@ function drawIcon(g,k,x,y,s){const h=s/2;g.beginPath();
     g.moveTo(x-h*.3,y-h*.1);g.lineTo(x,y-h);g.lineTo(x+h*.3,y-h*.1);g.closePath()}
   else if(k===16){const w=.9;g.moveTo(x+h,y);g.lineTo(x+h*.2,y-h*.18);g.lineTo(x-h*.1,y-h*w);g.lineTo(x-h*.35,y-h*w);g.lineTo(x-h*.2,y-h*.18);g.lineTo(x-h*.75,y-h*.15);g.lineTo(x-h,y-h*.5);g.lineTo(x-h,y+h*.5);g.lineTo(x-h*.75,y+h*.15);g.lineTo(x-h*.2,y+h*.18);g.lineTo(x-h*.35,y+h*w);g.lineTo(x-h*.1,y+h*w);g.lineTo(x+h*.2,y+h*.18);g.closePath();g.moveTo(x+h*.15,y);g.arc(x,y,h*.15,0,Math.PI*2)}
   else if(k===12){g.rect(x-h,y+h*.2,h*2,h*.45);g.rect(x+h*.25,y-h,h*.45,h*1.2);g.rect(x+h*.05,y-h,h*.85,h*.35)}
+  else if(k===38){g.moveTo(x+h,y);g.lineTo(x-h*.2,y-h*.75);g.lineTo(x-h*.55,y-h*.75);g.lineTo(x-h*.35,y-h*.12);g.lineTo(x-h,y-h*.38);g.lineTo(x-h*.82,y);g.lineTo(x-h,y+h*.38);g.lineTo(x-h*.35,y+h*.12);g.lineTo(x-h*.55,y+h*.75);g.lineTo(x-h*.2,y+h*.75);g.closePath()}
+  else if(k===39){g.moveTo(x+h,y);g.lineTo(x+h*.5,y-h*.2);g.lineTo(x+h*.1,y-h*.2);g.lineTo(x-h*.05,y-h);g.lineTo(x-h*.4,y-h);g.lineTo(x-h*.3,y-h*.2);g.lineTo(x-h*.75,y-h*.2);g.lineTo(x-h,y-h*.55);g.lineTo(x-h,y+h*.55);g.lineTo(x-h*.75,y+h*.2);g.lineTo(x-h*.3,y+h*.2);g.lineTo(x-h*.4,y+h);g.lineTo(x-h*.05,y+h);g.lineTo(x+h*.1,y+h*.2);g.lineTo(x+h*.5,y+h*.2);g.closePath()}
+  else if(k===40){g.moveTo(x+h*.9,y);g.lineTo(x-h*.8,y-h);g.lineTo(x-h*.5,y-h*.3);g.lineTo(x-h*.75,y);g.lineTo(x-h*.5,y+h*.3);g.lineTo(x-h*.8,y+h);g.closePath()}
   else if(k===13||k===14||k===15){const w=k===14?1.15:.9;g.moveTo(x+h,y);g.lineTo(x+h*.2,y-h*.18);g.lineTo(x-h*.1,y-h*w);g.lineTo(x-h*.35,y-h*w);g.lineTo(x-h*.2,y-h*.18);g.lineTo(x-h*.75,y-h*.15);g.lineTo(x-h,y-h*.5);g.lineTo(x-h,y+h*.5);g.lineTo(x-h*.75,y+h*.15);g.lineTo(x-h*.2,y+h*.18);g.lineTo(x-h*.35,y+h*w);g.lineTo(x-h*.1,y+h*w);g.lineTo(x+h*.2,y+h*.18);g.closePath()}
   else if(k===31){g.moveTo(x-h,y+h*.75);g.lineTo(x+h,y+h*.75);g.lineTo(x+h,y+h*.45);g.lineTo(x-h,y+h*.45);g.closePath();
     for(const sx of [-.42,.42]){const xx=x+sx*h;g.moveTo(xx-h*.16,y+h*.45);g.lineTo(xx-h*.16,y-h*.45);g.lineTo(xx,y-h*.9);g.lineTo(xx+h*.16,y-h*.45);g.lineTo(xx+h*.16,y+h*.45);g.closePath()}}
@@ -1535,12 +1643,20 @@ function updateUI(){
 function clearHUD(){$('teamPanel').hidden=true;$('randSpot').hidden=true;$('reqs').hidden=true;reqKey='';$('bbar').hidden=true;$('tbar').hidden=true;$('fronts').hidden=true;['sGold','sTroops','sCap','sLand','sFronts'].forEach(id=>$(id).textContent='—');$('board').innerHTML=''}
 let reqKey='';
 let toastT;function toast(msg){const t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2200)}
+// pick one of your jets or warships, then click where it should go
+let selUnit=null,ptrXY=null;
+function findSel(){if(!selUnit||!nat[P])return null;const me=ctrlOf(P);return selUnit.t==='p'?planes.find(q=>q.uid===selUnit.uid&&q.a===me&&q.hp>0):ships.find(x=>x.uid===selUnit.uid&&x.a===me&&x.hp>0)}
+function unitAt(e){const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,me=ctrlOf(P),R=Math.max(16,scale*2.2);let best=null,bd=R*R;
+  for(const q of planes){if(q.a!==me||!isFighter(q.k)||q.hp<=0||q.uid===undefined)continue;const x=ox+(q.x+.5)*scale,y=oy+(q.y+.5)*scale,d=(x-mx)*(x-mx)+(y-my)*(y-my);if(d<bd){bd=d;best={t:'p',uid:q.uid,k:q.k}}}
+  for(const v of ships){if(v.a!==me||v.hp<=0||v.uid===undefined)continue;const x=ox+(v.at%W+.5)*scale,y=oy+(((v.at/W)|0)+.5)*scale,d=(x-mx)*(x-mx)+(y-my)*(y-my);if(d<bd){bd=d;best={t:'s',uid:v.uid,k:v.k}}}
+  return best}
 function tileAt(e){const r=cv.getBoundingClientRect();const x=Math.floor((e.clientX-r.left-ox)/scale),y=Math.floor((e.clientY-r.top-oy)/scale);
   return(x<0||y<0||x>=W||y>=H)?-1:y*W+x}
 
 const ptrs=new Map();let dragMoved=false,pinchD=0,pinchMid=null;
 let pressT=0;
-cv.addEventListener('contextmenu',e=>{e.preventDefault();openBuild(e.clientX,e.clientY)});
+cv.addEventListener('contextmenu',e=>{e.preventDefault();if(selUnit){selUnit=null;return toast('Cancelled.')}openBuild(e.clientX,e.clientY)});
+cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();ptrXY=[e.clientX-r.left,e.clientY-r.top]});cv.addEventListener('pointerleave',()=>ptrXY=null);
 cv.addEventListener('pointerdown',e=>{closeBuild();if(e.pointerType==='mouse'&&e.button!==0)return;cv.setPointerCapture(e.pointerId);
   clearTimeout(pressT);if(e.pointerType!=='mouse'){const cx0=e.clientX,cy0=e.clientY;pressT=setTimeout(()=>{if(ptrs.size===1&&!dragMoved){dragMoved=true;openBuild(cx0,cy0)}},500)}ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY});
   if(ptrs.size===1)dragMoved=false;if(ptrs.size===2){dragMoved=true;pinchD=0}});
@@ -1555,7 +1671,7 @@ const endPtr=e=>{clearTimeout(pressT);const was=ptrs.has(e.pointerId);ptrs.delet
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
 cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect();zoomAt(e.clientX-r.left,e.clientY-r.top,Math.exp(-e.deltaY*.0018))},{passive:false});
 window.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,select,textarea'))return;
-  if(e.key==='Escape')closeBuild();
+  if(e.key==='Escape'){closeBuild();if(selUnit){selUnit=null;toast('Cancelled.')}}
   const pan={ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0],ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1]}[e.key.length===1?e.key.toLowerCase():e.key];
   if(pan&&phase!=='menu'){e.preventDefault();camX+=pan[0]*vw*.12/scale;camY+=pan[1]*vh*.12/scale;applyCam();return}
   if(e.key==='+'||e.key==='=')zoomAt(vw/2,vh/2,1.4);else if(e.key==='-'||e.key==='_')zoomAt(vw/2,vh/2,1/1.4);else if(e.key==='0')resetCam()});
@@ -1566,6 +1682,12 @@ function tap(e){
     if(!land[i])return toast("That's open water. Pick land.");
     return chooseSpawn(i)}
   if(phase!=='play'||!nat[P].alive)return;
+  {const hit=unitAt(e);if(selUnit&&!findSel())selUnit=null;
+    if(selUnit){if(hit&&hit.uid===selUnit.uid){selUnit=null;return toast('Deselected.')}
+      if(hit){selUnit=hit;return toast(`${KINDS[hit.k].name} selected. Click where to send it.`)}
+      if(selUnit.t==='s'&&land[i])return toast('Warships sail on water. Click the sea, or press Esc to cancel.');
+      const u=selUnit;selUnit=null;order(i,u.uid,41);return toast(u.t==='p'?`${KINDS[u.k].name} on its way.`:`${KINDS[u.k].name} setting sail.`)}
+    if(hit){selUnit=hit;return toast(`${KINDS[hit.k].name} selected. Click where to send it (Esc or right-click to cancel).`)}}
   if(!land[i])return toast("Right-click (or press and hold) the sea to build ships and oil rigs.");
   const t=own[i];if(t===P)return;
   if(allied(P,t))return toast(`${nat[t].name} is your ally. Right-click them to send gold or troops, or to break the alliance.`);
@@ -1620,7 +1742,7 @@ function openBuild(cx0,cy0){
   if(foe>=0){const isAlly=allied(P,foe),asked=me.req[foe]>simTick,dip=document.createElement('div');dip.className='dip';
     const act=(label,k,r=0,danger=false,dis=false)=>{const b=document.createElement('button');b.type='button';b.textContent=label;if(danger)b.className='danger';b.disabled=dis;b.title=k===32?'Join your two realms into one. You both control it.':'';b.onclick=()=>{order(foe,r,k);closeBuild()};dip.append(b)};
     if(matchNoAlly&&!isAlly){const p=document.createElement('p');p.className='bnote';p.textContent=nat[foe].zombie?'The horde can’t be reasoned with.':'Alliances are off in this match.';dip.append(p)}
-    else if(nat[foe].zombie){const p=document.createElement('p');p.className='bnote';p.textContent='The horde can’t be reasoned with.';dip.append(p)}
+    else if(nat[foe].zombie||nat[ctrlOf(P)].zombie){const p=document.createElement('p');p.className='bnote';p.textContent=nat[foe].zombie?'The horde can’t be reasoned with.':'Hordes don’t make alliances.';dip.append(p)}
     else if(isAlly){act(`Send gold (${fmt(Math.floor(me.gold*.25))})`,24,0,false,me.gold<4);act(`Send troops (${ratio()}%)`,25,ratio(),false,me.troops*ratio()/100<5);
       if(!teammates(P,foe))act('Break alliance',23,0,true)}
     else if(asked){act('Accept alliance',21);act('Decline',22)}
@@ -1646,7 +1768,7 @@ function openBuild(cx0,cy0){
   if(mine&&!ok&&!near&&!scorch[i])note('Too close to another building for new buildings. Pick a spot at least 8 tiles away.');
   const coastal=mine&&shipSpot(P,i)>=0,hasPort=!!nearestPort(P,i),hasAir=me.e[12]>0,hasSilo=me.e[5]>0,hasSilo3=nearestSilo(P,i,MIRV_SILO_LV)>=0,hasSilo2=nearestSilo(P,i,2)>=0,rig=sea&&rigOk(P,i);
   const mkItem=(k,box)=>{const K=KINDS[k],c=costOf(me,k),b=document.createElement('button');b.type='button';b.setAttribute('role','menuitem');
-    b.disabled=((k<=5||k===8||k===12||k===18)&&!ok)||(isWar(k)&&!hasPort)||((k===13||k===14||k===16)&&!hasAir)||(isBomb(k)&&!hasSilo)||(k===17&&!hasSilo3)||(k===TSAR&&!hasSilo2)||(k===15&&!rig)||me.gold<c;const ic=document.createElement('canvas');ic.width=ic.height=28;const g=ic.getContext('2d');g.fillStyle=isBomb(k)||k===14?'#e8705a':'#f2c14e';if(k===16&&nat[P].e[12]>0&&planes.filter(q=>q.a===P&&q.k===16).length>=MAX_AIRLIFT)b.disabled=true;g.strokeStyle='#08141e';g.lineWidth=2;drawIcon(g,k,14,14,18);
+    b.disabled=((k<=5||k===8||k===12||k===18)&&!ok)||(isWar(k)&&!hasPort)||((isFighter(k)||k===14||k===16)&&!hasAir)||(isBomb(k)&&!hasSilo)||(k===17&&!hasSilo3)||(k===TSAR&&!hasSilo2)||(k===15&&!rig)||me.gold<c;const ic=document.createElement('canvas');ic.width=ic.height=28;const g=ic.getContext('2d');g.fillStyle=isBomb(k)||k===14?'#e8705a':'#f2c14e';if(k===16&&nat[P].e[12]>0&&planes.filter(q=>q.a===P&&q.k===16).length>=MAX_AIRLIFT)b.disabled=true;g.strokeStyle='#08141e';g.lineWidth=2;drawIcon(g,k,14,14,18);
     const tx=document.createElement('span');tx.className='bt';const nm=document.createElement('b');nm.textContent=K.name;const ds=document.createElement('small');ds.textContent=K.desc;tx.append(nm,ds);
     const pr=document.createElement('span');pr.className='bp';pr.textContent=k===16?ratio()+'% troops':fmt(c);
     b.append(ic,tx,pr);b.onmouseenter=b.onfocus=()=>menuHover=k;b.onmouseleave=()=>menuHover=0;
@@ -1656,7 +1778,8 @@ function openBuild(cx0,cy0){
   const hostile=!mine&&!sea&&!allied(P,foe);
   const cats=mine?[
       {id:'eco',label:'Economy',kinds:[1,2,18,12].concat(coastal?[8]:[]),notes:[!coastal&&'Right-click your land near the sea to build a port.']},
-      {id:'mil',label:'Military',kinds:[3,4,SAM,5,13],notes:[!hasAir&&'Fighters need a finished airport.']}]
+      {id:'mil',label:'Military',kinds:[3,4,SAM,5],notes:[]},
+      {id:'jets',label:'Air force',kinds:[13,38,39,40],notes:[!hasAir&&'Jets need a finished airport.','Tip: click one of your jets or warships, then click the map to send it there.']}]
     :sea?[
       {id:'war',label:'Warships',kinds:[9,6,10],notes:[!hasPort&&'Warships need a finished port. They sail out from it to this spot.']},
       {id:'oil',label:'Oil',kinds:[15],notes:[!rig&&`Oil rigs go on open water within ${OIL_R} tiles of your land, away from other buildings.`]}]
@@ -1724,7 +1847,7 @@ function hostSyncTeams(){return{t:teamOf,r:teamReq}}
 function othersPicks(){return pickView.filter(([id])=>id!==P).map(([,t])=>t)}
 function chooseSpawn(i,quiet){
   if(mode==='solo'){const why=spawnProblem(i);if(why){if(!quiet)toast(why);return false}
-    claimDisc(i%W,(i/W)|0,spawnR(),P);placeRest();$('banner').hidden=true;$('randSpot').hidden=true;phase='play';running=true;if(tut){nat[P].gold=6000;tutCheck()}miroWarn();updateUI();return true}
+    if(soloRec&&!resyncing){soloRec.spawn=i;soloRec.st=simTick;soloDirty=true}claimDisc(i%W,(i/W)|0,spawnR(),P);placeRest();$('banner').hidden=true;$('randSpot').hidden=true;phase='play';running=true;if(tut){nat[P].gold=6000;tutCheck()}miroWarn();updateUI();return true}
   if(leadOf(P)!==P){if(!quiet)toast(`${nat[leadOf(P)].name} picks where your team lands.`);return false}
   const why=spawnProblem(i,othersPicks());if(why){if(!quiet)toast(why);return false}
   myPick=i;
@@ -1747,7 +1870,7 @@ function hostBeginPlay(){if(!H_.picking)return;H_.picking=false;clearInterval(H_
 function beginPlay(){phase='play';running=true;$('banner').hidden=true;$('randSpot').hidden=true;pickView=[];renderTeamPanel();miroWarn();updateUI()}
 function order(tile,r,k=0){
   if(tut)tut.ev.push({k,r,tile});
-  if(mode==='solo'){applyInput(P,tile,r,k);updateUI()}
+  if(mode==='solo'){if(soloRec&&!resyncing){soloRec.o.push([simTick,tile,r,k]);soloDirty=true}applyInput(P,tile,r,k);updateUI()}
   else if(mode==='host'){schedule(P,tile,r,k)}
   else{mySeq++;myActs.push([mySeq,tile,r,k]);if(myActs.length>10)myActs.shift();game?.presence({acts:myActs}).catch(()=>{});if(k&&k<20||!k&&landReach(P,tile))toast(k?"Build order sent":"Order sent")}
 }
@@ -1761,16 +1884,16 @@ let earlyOrders=new Map(),askedFrom=0,askedAt=0;
 // the host has given, at top speed, until it catches up. Whatever made it drift, the replay lands on the host's exact state.
 let startArgs=null,resyncing=false,resyncs=0;
 // change this on every update: players on different versions of the game can never stay in step
-const BUILD='2026-12-03b';
+const BUILD='2026-12-10a';
 function startResync(){if(mode!=='client'||!startArgs||resyncing)return;
   if(++resyncs>4){if(!desynced){desynced=true;toast("Your map keeps drifting from the host's. Leave and rejoin if things look off.")}return}
   const keep={playOn,shownDead,phase,cx:camX,cy:camY,z:zoom};
-  setup(startArgs[0],startArgs[1],startArgs[2],startArgs[3]);P=startArgs[4];placeRest(-1,true);
+  resyncing=true;const cg=chatGenV;setup(startArgs[0],startArgs[1],startArgs[2],startArgs[3]);chatGenV=cg;P=startArgs[4];placeRest(-1,true);
   playOn=keep.playOn;shownDead=keep.shownDead;phase=keep.phase==='over'?'over':'play';running=true;camX=keep.cx;camY=keep.cy;zoom=keep.z;applyCam();
   resyncing=true;hostTick=0;maxSeenId=0;earlyOrders=new Map();ckLocal=new Map();
   askedFrom=1;askedAt=Date.now();game?.presence({need:1}).catch(()=>{});
   toast("Your map drifted from the host's. Re-syncing…")}
-function resyncDone(){resyncing=false;shots=[];floats=[];blasts=[];dirty=true;updateUI();toast('Back in sync with the host.')}
+function resyncDone(){resyncing=false;shots=[];floats=[];blasts=[];dirty=true;updateUI();toast(rejoinIdx>=0?'You’re back in the match.':'Back in sync with the host.');rejoinIdx=-1;flushSave()}
 function takeOrder(e){if(!Array.isArray(e)||!Number.isInteger(e[0])||e[0]<=maxSeenId)return;earlyOrders.set(e[0],e);
   while(earlyOrders.has(maxSeenId+1)){const x=earlyOrders.get(maxSeenId+1);earlyOrders.delete(maxSeenId+1);maxSeenId++;addPending(x[1],x[2],x[3],x[4],x[5])}}
 function takeHostState(g){if(Array.isArray(g.back))for(const e of g.back)takeOrder(e);if(Array.isArray(g.log))for(const e of g.log)takeOrder(e);
@@ -1902,14 +2025,14 @@ function kickPlayer(peer){if(mode!=='host'||!H_||!peer||H_.kicked.includes(peer)
   if(H_.phase==='lobby'){H_.players=H_.players.filter(x=>x.p!==peer);announce({code:H_.code,n:nick,c:H_.players.length});renderRoomLobby()}
   publishHost();toast(H_.phase==='lobby'?`${name} was kicked.`:`${name} was kicked. Their realm stands idle.`)}
 function publishHost(){if(!game||!H_)return;
-  game.presence({n:nick,g:{v:BUILD,phase:H_.phase,diff,map:H_.map,type:H_.type,seed:H_.seed,bots:H_.bots,players:H_.players,tm:H_.picking?hostSyncTeams():null,na:noAlly?1:0,zm:zombieMode?1:0,mi:miroOn?1:0,pick:H_.picking?1:0,pickLeft:H_.picking?Math.max(0,Math.ceil((H_.pickEnd-Date.now())/1000)):0,picks:H_.picking?H_.picks:null,rc:realCountries?1:0,more:H_.more?1:0,kick:H_.kicked,tick:simTick,log:H_.log,iid:H_.inputId,back:H_.backFrom>0?H_.hist.filter(e=>e[0]>=H_.backFrom).slice(0,300):null,ck:H_.ck}}).catch(()=>{})}
+  game.presence({n:nick,g:{v:BUILD,phase:H_.phase,diff,map:H_.map,type:H_.type,seed:H_.seed,bots:H_.bots,players:H_.players,tm:H_.picking?hostSyncTeams():null,na:noAlly?1:0,zm:zombieMode?1:0,zw:zombieWho,zh:Number.isInteger(H_.zh)?H_.zh:-1,mi:miroOn?1:0,pick:H_.picking?1:0,pickLeft:H_.picking?Math.max(0,Math.ceil((H_.pickEnd-Date.now())/1000)):0,picks:H_.picking?H_.picks:null,rc:realCountries?1:0,more:H_.more?1:0,chat:H_.chat&&H_.chat.length?H_.chat:null,kick:H_.kicked,tick:simTick,log:H_.log,iid:H_.inputId,back:H_.backFrom>0?H_.hist.filter(e=>e[0]>=H_.backFrom).slice(0,300):null,ck:H_.ck}}).catch(()=>{})}
 function newCode(){const a='abcdefghjkmnpqrstuvwxyz23456789';let s='';for(let i=0;i<5;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
 
 async function hostGame(){
   if(roomState!=='ok')return;let code='';
   toast('Opening a game room…');
   for(let t=0;t<3&&!game;t++){code=newCode();try{game=await openGame(code,'host')}catch(e){game=null;if(t===2)return toast("Couldn't open a game room. Check your connection and try again.")}}
-  mode='host';H_={code,phase:'lobby',map:selectedMap,type:'pangaea',seed:(Math.random()*1e6)|0,bots:botCount,players:[{p:'host',n:nick,c:myColor}],log:[],inputId:0,lastSeq:{},ck:null,kicked:[],hist:[],backFrom:0};
+  mode='host';H_={code,phase:'lobby',map:selectedMap,type:'pangaea',seed:(Math.random()*1e6)|0,bots:botCount,players:[{p:'host',n:nick,c:myColor}],log:[],inputId:0,lastSeq:{},ck:null,kicked:[],hist:[],backFrom:0,chat:[],chatId:0,chatSeq:{},tokOf:{}};
   unsubs.push(game.onPeers(onGamePeers,()=>{}));
   announce({code,n:nick,c:1});
   publishHost();renderRoomLobby();
@@ -1920,12 +2043,13 @@ async function joinGame(code){
   if(roomState!=='ok')return;toast('Connecting…');
   try{game=await openGame(code,'client')}catch(e){game=null;return toast(net==='p2p'||net==='fb'?"No game found with that code. Check it and try again.":"Couldn't join that game.")}
   mode='client';clientCode=code;myActs=[];mySeq=0;hostTick=0;maxSeenId=0;earlyOrders=new Map();askedFrom=0;ckLocal=new Map();desynced=false;hostPeer=null;
-  game.presence({n:nick,c:myColor,acts:[]}).catch(()=>{});
+  if(rejoinIdx<0)myTok=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>(b%36).toString(36)).join('');
+  game.presence({n:nick,c:myColor,acts:[],tok:myTok,rj:rejoinIdx>=0?rejoinIdx:null}).catch(()=>{});
   unsubs.push(game.onPeers(onGamePeers,()=>{}));
   renderWaiting(code);
   clearTimeout(joinTimer);joinTimer=setTimeout(()=>{if(mode==='client'&&!hostPeer){leaveOnline();showMenu();toast("No game found with that code.")}},10000);
 }
-function leaveOnline(){
+function leaveOnline(){clearSave();
   if(H_&&H_.pickTimer)clearInterval(H_.pickTimer);
   clearTimeout(hostLostTm);hostLostAt=0;
   unsubs.forEach(u=>{try{u()}catch{}});unsubs=[];
@@ -1942,20 +2066,26 @@ function onGamePeers(ch){
         // first come, first served: players already in the lobby keep their seats, newcomers fill the free ones
         .sort((a,b)=>{const ia=H_.players.findIndex(x=>x.p===a.peer),ib=H_.players.findIndex(x=>x.p===b.peer);
           if(ia>=0||ib>=0)return(ia<0?1e9:ia)-(ib<0?1e9:ib);return a.peer<b.peer?-1:1}).slice(0,MAX_PLAYERS-1);
+      for(const p of others)if(typeof p.presence.tok==='string')H_.tokOf[p.peer]=p.presence.tok.slice(0,24);
       H_.players=[{p:myPeer||'host',n:nick,c:myColor},...others.map(p=>({p:p.peer,n:String(p.presence.n).slice(0,16),c:COLOR_OK.test(p.presence.c||'')?p.presence.c:''}))];
       announce({code:H_.code,n:nick,c:H_.players.length});
       publishHost();renderRoomLobby();
     }else{
+      for(const p of peers){if(p.sameTab||H_.players.some(x=>x.p===p.peer))continue;const rj=p.presence&&p.presence.rj,tk=p.presence&&p.presence.tok;
+        if(!Number.isInteger(rj)||rj<1||rj>=H_.players.length||typeof tk!=='string'||!tk)continue;const old=H_.players[rj].p;
+        if(H_.kicked.includes(old)||H_.tokOf[old]!==tk.slice(0,24))continue;
+        H_.players[rj]={...H_.players[rj],p:p.peer};H_.tokOf[p.peer]=tk.slice(0,24);publishHost();toast(`${H_.players[rj].n} rejoined the match.`)}
       {let need=0;for(const p of peers){const q=p.presence&&p.presence.need;if(!p.sameTab&&Number.isInteger(q)&&q>0&&(!need||q<need))need=q}if(need!==H_.backFrom){H_.backFrom=need;publishHost()}}
       for(const p of peers){const idx=H_.players.findIndex(x=>x.p===p.peer);if(idx<1||H_.kicked.includes(p.peer))continue;
+        const cm=p.presence?.chat;if(Array.isArray(cm))for(const c of cm){if(!Array.isArray(c))continue;const [cs,ct]=c;if(!Number.isInteger(cs)||cs<=(H_.chatSeq[p.peer]||0))continue;H_.chatSeq[p.peer]=cs;hostChat(idx,String(ct||''))}
         const acts=p.presence?.acts;if(!Array.isArray(acts))continue;
-        for(const a of acts){if(!Array.isArray(a))continue;const [s,tile,r,kk]=a;const k=Number.isInteger(kk)&&((kk>=0&&kk<=19)||(kk>=20&&kk<=36))?kk:0;
+        for(const a of acts){if(!Array.isArray(a))continue;const [s,tile,r,kk]=a;const k=Number.isInteger(kk)&&((kk>=0&&kk<=19)||(kk>=20&&kk<=36)||(kk>=38&&kk<=41))?kk:0;
           if(!Number.isInteger(s)||s<=(H_.lastSeq[p.peer]||0))continue;H_.lastSeq[p.peer]=s;
           if(k===32){if(H_.picking&&Number.isInteger(tile))hostTeamAsk(idx,tile);continue}
           if(k===27){if(H_.picking&&Number.isInteger(tile)&&!spawnProblem(tile,Object.entries(H_.picks).filter(([q])=>+q!==idx).map(([,t])=>t))){H_.picks[idx]=tile;refreshPickView();publishHost()}continue}
           if(k===28)continue;
           if(phase!=='play'&&phase!=='over')continue;
-          if(Number.isInteger(tile)&&tile>=0&&tile<N&&Number.isFinite(r))schedule(idx,tile,Math.max(5,Math.min(100,Math.round(r))),k)}}
+          if(Number.isInteger(tile)&&tile>=0&&tile<N&&Number.isFinite(r))schedule(idx,tile,k===41?Math.max(0,Math.round(r)):Math.max(5,Math.min(100,Math.round(r))),k)}}
     }
     return;
   }
@@ -1972,14 +2102,16 @@ function onGamePeers(ch){
     else if(g.phase==='play'){
       if(phase!=='play'&&phase!=='over'&&phase!=='spawn'){
         const idx=Array.isArray(g.players)?g.players.findIndex(x=>x.p===myPeer):-1;
-        if(idx<0){leaveOnline();showMenu();return toast("That game already started without you.")}
-        diff=[0,1,2].includes(g.diff)?g.diff:1;realCountries=!!g.rc;noAlly=!!g.na;zombieMode=!!g.zm;miroOn=g.mi!==0;
+        if(idx<0&&rejoinIdx>=0&&Date.now()<rejoinUntil)return; // waiting for the host to hand our seat back
+        if(idx<0){const rj=rejoinIdx>=0;rejoinIdx=-1;leaveOnline();showMenu();return toast(rj?"Couldn't rejoin. The match may have ended.":"That game already started without you.")}
+        diff=[0,1,2].includes(g.diff)?g.diff:1;realCountries=!!g.rc;noAlly=!!g.na;zombieMode=!!g.zm;zombieWho=g.zw==='player'?'player':'bot';matchZombieHuman=Number.isInteger(g.zh)?g.zh:-1;miroOn=g.mi!==0;
         startArgs=[g.seed|0,mapById(g.type).id==='random'?'pangaea':mapById(g.type).id,g.players.map(x=>({n:String(x.n).slice(0,16),c:String(x.c||'')})),Math.max(0,Math.min(400,g.bots|0)),idx];resyncs=0;resyncing=false;
         startOnline(...startArgs);
+        if(rejoinIdx>=0){resyncing=true;toast('Rejoining the match… catching up.')}
       }
       if(phase==='spawn'&&g.tm&&typeof g.tm==='object'){teamOf={};for(const k in g.tm.t||{})teamOf[+k]=+g.tm.t[k];teamReq=Array.isArray(g.tm.r)?g.tm.r.filter(x=>Array.isArray(x)).map(([a,b])=>[a|0,b|0]):[];renderTeamPanel()}
       if(phase==='spawn'){if(g.pick){pickEndLocal=Date.now()+(g.pickLeft|0)*1000;pickView=g.picks&&typeof g.picks==='object'?Object.entries(g.picks).map(([k,t])=>[+k,t|0]):[]}else beginPlay()}
-      takeHostState(g);
+      takeHostState(g);chatFromHost(g);
       if(!resyncing&&Array.isArray(g.ck)&&ckLocal.has(g.ck[0])&&ckLocal.get(g.ck[0])!==g.ck[1])startResync();
     }
   }
@@ -1997,17 +2129,46 @@ function startOnline(seedV,type,names,bots,me){try{window.fwTrack&&fwTrack('star
 function hostStart(){
   H_.phase='play';H_.bots=botCount;const rm=resolveMap(H_.map);H_.seed=rm.seed;H_.type=rm.type;
   announce(null);
+  // pick the horde player now, so every screen builds the same world
+  H_.zh=-1;if(zombieMode&&zombieWho==='player'){const t=H_.players.findIndex(p=>p.p===zombieTargetPeer||(zombieTargetPeer==='host'&&p===H_.players[0]));
+    H_.zh=zombiePickMode==='specific'&&t>=0?t:Math.floor(Math.random()*H_.players.length)}
+  matchZombieHuman=H_.zh;
   startOnline(H_.seed,H_.type,H_.players.map(p=>({n:p.n,c:p.c})),H_.bots,0);publishHost();
 }
 
 // ---------- screens ----------
 function optToggles(){return `<label class="chk"><input type="checkbox" id="noAllyC" ${noAlly?'checked':''}><span><b>No alliances</b><small>Nobody can make alliances. Every realm fights alone.</small></span></label>
   <label class="chk"><input type="checkbox" id="miroC" ${miroOn?'checked':''}><span><b>Miroslaw</b><small>A 1 in 5 chance that the powerful bot Miroslaw joins the match.</small></span></label>
-  <label class="chk"><input type="checkbox" id="zombieC" ${zombieMode?'checked':''}><span><b>Zombie mode</b><small>Team up with your friends against a huge Zombie Horde. It grows stronger for every player. Destroy it to win.</small></span></label>`}
+  <div class="zrow"><label class="chk"><input type="checkbox" id="zombieC" ${zombieMode?'checked':''}><span><b>Zombie mode</b><small id="zDesc">${zombieDesc()}</small></span></label>
+    <button type="button" class="gear" id="zGear" aria-label="Zombie mode settings" aria-expanded="${zombieSetOpen}" aria-controls="zSet" ${zombieMode?'':'hidden'}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.5 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button></div>
+  <div class="zset" id="zSet" ${zombieMode&&zombieSetOpen?'':'hidden'}>${zombieSetHtml()}</div>`}
+function zombieDesc(){return zombieWho==='player'?'One player becomes the Zombie Horde (a bit weaker than the bot horde). Everyone else teams up to destroy it.':'Team up with your friends against a huge Zombie Horde. It grows stronger for every player. Destroy it to win.'}
+// the players who could become the horde: everyone in the host's lobby, or just you in solo
+function zombieCandidates(){return mode==='host'&&H_?H_.players.map((p,i)=>({id:i===0?'host':p.p,n:p.n,c:p.c||`rgb(${HUMAN[i%HUMAN.length]})`,me:i===0})):[{id:'host',n:nick,c:myColor,me:true}]}
+function zombieSetHtml(){const cs=zombieCandidates(),sel=cs.find(c=>c.id===zombieTargetPeer)||null;
+  const seg=(key,val,label,small)=>`<button type="button" class="zopt${(key==='zw'?zombieWho:zombiePickMode)===val?' on':''}" data-${key}="${val}" aria-pressed="${(key==='zw'?zombieWho:zombiePickMode)===val}"><b>${label}</b>${small?`<small>${small}</small>`:''}</button>`;
+  return `<div class="zlabel">The horde is</div><div class="zseg">${seg('zw','bot','Bot')}${seg('zw','player','Player','slightly less powerful')}</div>
+  ${zombieWho==='player'?`<div class="zlabel">Which player</div><div class="zseg">${seg('zp','random','Random player')}${seg('zp','specific','Specific player')}</div>
+  ${zombiePickMode==='specific'?`<div class="zpickwrap"><button type="button" class="zpick" id="zPickBtn" aria-haspopup="listbox" aria-expanded="false">${sel?`<i style="background:${sel.c||'var(--gold)'}"></i>${esc(sel.n)}${sel.me?' (you)':''}`:'Choose the player…'}<span aria-hidden="true">▾</span></button>
+    <div class="zmenu" id="zMenu" role="listbox" hidden>${cs.map(c=>`<button type="button" role="option" data-zt="${esc(c.id)}" aria-selected="${c.id===zombieTargetPeer}"><i style="background:${c.c||'var(--gold)'}"></i>${esc(c.n)}${c.me?' (you)':''}</button>`).join('')}</div></div>`:''}`:''}`}
 function wireOpts(onSet){const a=$('noAllyC'),z=$('zombieC'),mi=$('miroC');
   if(mi)mi.onchange=()=>{miroOn=mi.checked;try{localStorage.setItem('frontwake-miro',miroOn?'1':'0')}catch{}onSet&&onSet()};
   if(a)a.onchange=()=>{noAlly=a.checked;try{localStorage.setItem('frontwake-noally',noAlly?'1':'0')}catch{}onSet&&onSet()};
-  if(z)z.onchange=()=>{zombieMode=z.checked;try{localStorage.setItem('frontwake-zombie',zombieMode?'1':'0')}catch{}onSet&&onSet()}}
+  if(z)z.onchange=()=>{zombieMode=z.checked;try{localStorage.setItem('frontwake-zombie',zombieMode?'1':'0')}catch{}
+    $('zGear').hidden=!zombieMode;if(!zombieMode){$('zSet').hidden=true}else if(zombieSetOpen)$('zSet').hidden=false;onSet&&onSet()};
+  wireZombieSet(onSet)}
+function wireZombieSet(onSet){const g=$('zGear'),box=$('zSet');if(!g||!box)return;
+  // a player who left can't be the horde any more
+  if(zombieTargetPeer&&!zombieCandidates().some(c=>c.id===zombieTargetPeer))zombieTargetPeer='';
+  const redraw=()=>{box.innerHTML=zombieSetHtml();$('zDesc').textContent=zombieDesc();wireZombieSet(onSet)};
+  g.onclick=()=>{zombieSetOpen=!zombieSetOpen;box.hidden=!zombieSetOpen;g.setAttribute('aria-expanded',zombieSetOpen);if(zombieSetOpen){box.classList.remove('zin');void box.offsetWidth;box.classList.add('zin')}};
+  box.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.zw){zombieWho=b.dataset.zw;try{localStorage.setItem('frontwake-zwho',zombieWho)}catch{}redraw();onSet&&onSet()}
+    else if(b.dataset.zp){zombiePickMode=b.dataset.zp;try{localStorage.setItem('frontwake-zpick',zombiePickMode)}catch{}redraw();onSet&&onSet();if(zombiePickMode==='specific'&&!zombieTargetPeer)setTimeout(()=>$('zPickBtn')&&$('zPickBtn').click(),0)}
+    else if(b.id==='zPickBtn'){const m=$('zMenu');m.hidden=!m.hidden;b.setAttribute('aria-expanded',!m.hidden);if(!m.hidden)(m.querySelector('[aria-selected="true"]')||m.querySelector('button')).focus()}
+    else if(b.dataset.zt!==undefined){zombieTargetPeer=b.dataset.zt;redraw();onSet&&onSet();$('zPickBtn')&&$('zPickBtn').focus()}};
+  box.onkeydown=e=>{const m=$('zMenu');if(!m||m.hidden)return;const opts=[...m.querySelectorAll('button')],i=opts.indexOf(document.activeElement);
+    if(e.key==='Escape'){m.hidden=true;$('zPickBtn').focus()}else if(e.key==='ArrowDown'){e.preventDefault();opts[Math.min(opts.length-1,i+1)].focus()}else if(e.key==='ArrowUp'){e.preventDefault();opts[Math.max(0,i-1)].focus()}}}
 function realToggle(){return `<label class="chk"><input type="checkbox" id="realC" ${realCountries?'checked':''}><span><b>Real countries</b><small>On real-world maps, rivals are real countries that start where they began in history and fight in their own style</small></span></label>`}
 function wireReal(onSet){const c=$('realC');if(!c)return;c.onchange=()=>{realCountries=c.checked;try{localStorage.setItem('frontwake-realc',realCountries?'1':'0')}catch{}onSet&&onSet()}}
 function diffPicker(){return `<div class="field"><h2>Difficulty</h2><div class="diffs" role="radiogroup" aria-label="Difficulty">${DIFFS.map((d,k)=>`<button type="button" role="radio" class="diff" data-d="${k}" aria-checked="${k===diff}"><b>${d.name}</b><span>${d.blurb}</span></button>`).join('')}</div></div>`}
@@ -2017,7 +2178,13 @@ function botSlider(min,label){const v=Math.max(min,botCount);
   return `<div class="field"><label class="k" for="bots">${label} <b class="bval" id="botsV">${v}</b></label>
   <input type="range" id="bots" min="${min}" max="400" step="1" value="${v}"><div class="ticks"><span>${min}</span><span>100</span><span>200</span><span>300</span><span>400</span></div></div>`}
 function wireBots(onSet){const el=$('bots');const f=()=>{botCount=+el.value;$('botsV').textContent=el.value;onSet&&onSet()};el.oninput=f;botCount=+el.value}
-function previewMap(id){const m=resolveMap(id);setup(m.seed,m.type,[{n:nick,c:myColor}],0);return m}
+function soloBegin(){const fresh=!replayRolls;if(fresh)soloRolls=[];
+    const M=mapById(mapType);useCountries=realCountries&&!!M.real;if(useCountries)pickCountries(M);else ctryList=[];matchNoAlly=noAlly;matchZombie=zombieMode;matchZombieHuman=zombieMode&&zombieWho==='player'?0:-1;
+    for(let b=0;b<botCount;b++)addBot(b);maybeMiroslaw();maybeZombie();placeRest(P);shownDead=false;$('banner').textContent='Rivals have landed. Tap open land to pick your spot · drag to pan';
+    $('overlay').hidden=true;phase='spawn';screen='game';$('banner').hidden=false;$('randSpot').hidden=false;$('exitBtn').hidden=false;$('modeTag').hidden=false;$('modeTag').textContent='SOLO · '+DF().name.toUpperCase();
+  if(fresh&&!tut){soloRec={k:'solo',v:BUILD,seed:lastPrev.seed,mapType,map:selectedMap,n:nick,c:myColor,diff,bots:botCount,rc:realCountries,na:noAlly,zm:zombieMode,zw:zombieWho,mi:miroOn,rolls:soloRolls,spawn:-1,st:0,o:[],t:0,at:Date.now()};soloRolls=null;flushSave()}}
+function previewMap(id){const m=resolveMap(id);setup(m.seed,m.type,[{n:nick,c:myColor}],0);lastPrev={seed:m.seed,type:m.type};return m}
+var lastPrev=null;
 let screen='menu';
 function showCard(html){$('overlay').hidden=false;$('card').innerHTML=html;$('credit').hidden=true}
 $('exitBtn').onclick=()=>{
@@ -2056,7 +2223,7 @@ function wireIdentity(){
   $('cdef').onclick=()=>apply(DEFAULT_COLOR);
   apply(myColor)}
 function showMenu(){
-  endTut();
+  endTut();clearSave();
   $('exitBtn').hidden=true;
   if(mode!=='solo')leaveOnline();
   screen='menu';phase='menu';running=false;$('banner').hidden=true;$('modeTag').hidden=true;clearHUD();
@@ -2194,9 +2361,7 @@ function showSolo(){
   $('back').onclick=showMenu;$('backTop').onclick=showMenu;
   wireDiff();wireReal();wireOpts();
   $('go').onclick=()=>{try{window.fwTrack&&fwTrack('start_match',{mode:'solo',map:selectedMap,bots:botCount})}catch{}
-    const M=mapById(mapType);useCountries=realCountries&&!!M.real;if(useCountries)pickCountries(M);else ctryList=[];matchNoAlly=noAlly;matchZombie=zombieMode;
-    for(let b=0;b<botCount;b++)addBot(b);maybeMiroslaw();maybeZombie();placeRest(P);shownDead=false;$('banner').textContent='Rivals have landed. Tap open land to pick your spot · drag to pan';
-    $('overlay').hidden=true;phase='spawn';screen='game';$('banner').hidden=false;$('randSpot').hidden=false;$('exitBtn').hidden=false;$('modeTag').hidden=false;$('modeTag').textContent='SOLO · '+DF().name.toUpperCase()};
+    soloBegin()};
 }
 function showOnline(){screen='online';renderOnline()}
 function roomNote(){return roomState==='pending'?`<p class="note">Connecting…</p>`:roomState==='none'?`<p class="note">Online play couldn't start here. Check your internet connection and reload the page.</p>`:''}
@@ -2292,7 +2457,7 @@ function end(won,why,byAlliance,how){
   // online, the world never pauses for one player's result: everyone's game keeps ticking in step,
   // only this player's screen shows the card (stopping here made one screen freeze while the others moved on)
   showCard(`<h1>${won?'Victory':'<span style="color:var(--danger)">Defeated</span>'}</h1>
-  <p>${won&&how==='zombie'?`The Zombie Horde is destroyed after ${Math.round(simTick/10)} seconds. ${nat.filter(n=>!n.bot).length>1?'You saved the world together.':'You saved the world.'}`:won?(byAlliance?`Every realm left standing is your ally. Your alliance rules the world after ${Math.round(simTick/10)} seconds.`:`You hold ${(me.tiles/totalLand*100).toFixed(0)}% of the world after ${Math.round(simTick/10)} seconds.`):esc(why)}</p>
+  <p>${won&&how==='horde'?`Your horde overran the world after ${Math.round(simTick/10)} seconds.`:won&&how==='zombie'?`The Zombie Horde is destroyed after ${Math.round(simTick/10)} seconds. ${nat.filter(n=>!n.bot).length>1?'You saved the world together.':'You saved the world.'}`:won?(byAlliance?`Every realm left standing is your ally. Your alliance rules the world after ${Math.round(simTick/10)} seconds.`:`You hold ${(me.tiles/totalLand*100).toFixed(0)}% of the world after ${Math.round(simTick/10)} seconds.`):esc(why)}</p>
   ${canMore?`<button class="primary" id="more">Keep playing</button><p class="note">${mode!=='solo'?'The match keeps running for everyone while this card is up. ':''}The map stays as it is and the match won't end again until you leave.${byAlliance&&won?' To fight on, right-click an ally and break the alliance.':''}</p>`:''}
   <div class="row">${mode==='solo'?`<button class="${canMore?'':'primary'}" id="again">Play again</button>`:''}<button id="toMenu" class="${mode==='solo'||canMore?'':'primary'}">Main menu</button></div>`);
   if($('again'))$('again').onclick=showSolo;$('toMenu').onclick=showMenu;
@@ -2311,6 +2476,7 @@ $('teamPanel').addEventListener('click',e=>{const b=e.target.closest('button[dat
 $('fronts').addEventListener('click',e=>{const b=e.target.closest('button.fx');if(!b||phase!=='play')return;const k=+b.dataset.k,v=+b.dataset.v;if(!Number.isInteger(v))return;
   order(v,0,k);b.disabled=true;toast(k===29?'Retreating…':'Self-destruct sent.')});
 new ResizeObserver(resize).observe(cv);resize();
+const bootSave=readSave();
 previewMap(selectedMap);showMenu();
 let last=performance.now(),acc=0;
 function frame(now){
@@ -2326,6 +2492,164 @@ function frame(now){
         if(simTick>=hostTick)acc=Math.min(acc,100)}}}
   else{let ran=false;while(acc>=100){acc-=100;if(running){runTick();ran=true}}if(ran&&mode==='host')publishHost()}
   draw();requestAnimationFrame(frame)}
+// ---------- alliance chat ----------
+// Chat never touches the lockstep sim: messages ride on presence next to it, and allied bots talk only to the player
+// whose screen they're on, so nothing here can make two screens drift apart.
+const rot=t=>t.replace(/[a-z]/g,c=>String.fromCharCode((c.charCodeAt(0)-84)%26+97));
+// word lists are stored scrambled (rot13) so the source stays clean to read
+const BAD_SUB='shpx shx fuvg ovgpu phag avtt avtn juber fyhg chffl onfgneq qvpxurnq nffubyr nfubyr zbgures cravf intvan cbea ergneq encvfg jnax gjng wvmm qvyqb xvyylbhefrys'.split(' ').map(rot);
+const BAD_PRE='snt'.split(' ').map(rot);
+const BAD_WORD='nff nffrf qvpx qvpxf pbpx pbpxf phz gvg gvgf snt sntf frk frkl qnza encr encrq ubr ubrf anmv xlf spx fgsh'.split(' ').map(rot);
+function normW(w,collapse){w=w.toLowerCase().replace(/[0]/g,'o').replace(/[@4]/g,'a').replace(/[1!|]/g,'i').replace(/3/g,'e').replace(/[5$]/g,'s').replace(/7/g,'t').replace(/[^a-z]/g,'');return collapse?w.replace(/(.)\1+/g,'$1'):w}
+function badWord(w){const a=normW(w,false),b=normW(w,true);if(!a)return false;
+  if(BAD_WORD.includes(a)||BAD_WORD.includes(b))return true;
+  if(BAD_PRE.some(r=>a.startsWith(r)&&(a.length<=6||a.startsWith(r+'g'))))return true;
+  return BAD_SUB.some(r=>a.includes(r)||b.includes(r))}
+function censor(txt){
+  let t=String(txt||'').replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim().slice(0,160);
+  // no links, emails or phone numbers: keeps players safe
+  t=t.replace(/\b\S+@\S+\.\S+/g,'***').replace(/\b(https?:\/\/|www\.)\S+/gi,'***').replace(/\b\S+\.(com|net|org|gg|io|co|me|tv|ly|xyz)\b\S*/gi,'***').replace(/(\d[\s\-().]*){7,}/g,'***');
+  const parts=t.split(' ');
+  // spelled out with spaces ("f u c k"): join runs of single letters and check them together
+  for(let i=0;i<parts.length;){if(parts[i].length===1){let j=i;while(j<parts.length&&parts[j].length===1)j++;
+      if(j-i>=3&&badWord(parts.slice(i,j).join('')))for(let k=i;k<j;k++)parts[k]='*';i=j}else i++}
+  return parts.map(w=>badWord(w)?'*'.repeat(Math.max(3,Math.min(8,w.length))):w).join(' ')}
+
+var chatGenV;let chatGenSeen=0;
+let chatLog=[],chatUnread=0,chatOpen=false,chatSeen=0,chatSeqN=0,myChat=[],lastSend=0;
+let chatAllies='',chatPrev=new Set(),chatWars={},chatLastBot={},chatNextIdle=0,chatPHits={};
+function chatReset(){chatLog=[];chatUnread=0;chatSeen=0;chatSeqN=0;myChat=[];chatPrev=new Set();chatWars={};chatLastBot={};chatPHits={};chatNextIdle=Date.now()+60000+Math.random()*60000;chatAllies='';
+  if($('chatList'))$('chatList').innerHTML='';chatBadge();if(chatOpen)chatClose(true)}
+const myNat=()=>ctrlOf(P);
+function chatAllyIds(){const me=nat[myNat()];if(!me)return [];return Object.keys(me.allies).map(Number).filter(i=>nat[i]&&nat[i].alive&&i!==myNat()&&!nat[i].zombie)}
+function chatIn(from,text,bot){if(!text)return;const n=nat[from];chatLog.push({from,text,bot:!!bot});if(chatLog.length>80)chatLog.shift();
+  chatAppend(chatLog[chatLog.length-1]);
+  if(!chatOpen||document.hidden){chatUnread++;chatBadge(true)}}
+function chatAppend(m){const list=$('chatList');if(!list)return;const mine=m.from===P;const row=document.createElement('div');row.className='cmsg'+(mine?' me':'');
+  const who=document.createElement('b');const n=nat[m.from];who.textContent=mine?'You':(n?n.name:'Ally');if(!mine&&n)who.style.color=`rgb(${n.rgb.map(v=>Math.min(255,Math.round(v*1.25+30)))})`;
+  const tx=document.createElement('span');tx.textContent=m.text;row.append(who,tx);list.append(row);while(list.children.length>80)list.firstChild.remove();list.scrollTop=list.scrollHeight}
+function chatBadge(pop){const b=$('chatBadge');if(!b)return;b.hidden=!chatUnread;b.textContent=chatUnread>9?'9+':String(chatUnread);if(pop&&chatUnread){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}}
+function chatRenderAllies(){const ids=chatAllyIds(),key=ids.join(',')+'|'+matchNoAlly;if(key===chatAllies)return;chatAllies=key;
+  const box=$('chatWho');box.innerHTML='';
+  if(matchNoAlly){box.textContent='Alliances are off in this match, so there’s no one to talk to.'}
+  else if(!ids.length){box.textContent='No allies yet. Right-click a rival’s land and propose an alliance to chat with them.'}
+  else for(const i of ids){const c=document.createElement('span');c.className='cchip';const d=document.createElement('i');d.style.background=`rgb(${nat[i].rgb})`;c.append(d,document.createTextNode(nat[i].name));box.append(c)}
+  const can=ids.length>0&&!matchNoAlly;$('chatIn').disabled=!can;$('chatSend').disabled=!can;$('chatIn').placeholder=can?'Message your alliance…':'No one to message yet'}
+function chatOpenNow(){if(chatOpen)return;chatOpen=true;const p=$('chatPanel');p.hidden=false;p.classList.remove('closing');p.classList.add('opening');$('chatBtn').classList.add('gone');
+  chatUnread=0;chatBadge();chatAllies='';chatRenderAllies();const l=$('chatList');l.scrollTop=l.scrollHeight;
+  setTimeout(()=>{p.classList.remove('opening');if(!$('chatIn').disabled&&matchMedia('(pointer:fine)').matches)$('chatIn').focus()},230)}
+function chatClose(now){if(!chatOpen)return;chatOpen=false;const p=$('chatPanel');$('chatBtn').classList.remove('gone');
+  if(now||matchMedia('(prefers-reduced-motion:reduce)').matches){p.hidden=true;return}
+  p.classList.add('closing');setTimeout(()=>{if(!chatOpen){p.hidden=true;p.classList.remove('closing')}},180)}
+function chatSendNow(){const inp=$('chatIn');const raw=inp.value.trim();if(!raw||inp.disabled)return;
+  if(Date.now()-lastSend<900){toast('Slow down a little.');return}lastSend=Date.now();
+  const text=censor(raw);inp.value='';if(!text.replace(/[*\s]/g,''))return;
+  chatLog.push({from:P,text});chatAppend(chatLog[chatLog.length-1]);
+  if(mode==='host')hostChat(0,text,true);
+  else if(mode==='client'){chatSeqN++;myChat.push([chatSeqN,text]);if(myChat.length>6)myChat.shift();game?.presence({chat:myChat}).catch(()=>{})}
+  botsAnswer(text)}
+// host: relay a message to the sender's human allies (and teammates); bots answer on the sender's own screen
+function hostChat(from,txt,self){if(!H_||phase!=='play'&&phase!=='over')return;const text=censor(txt);if(!text.replace(/[*\s]/g,''))return;
+  const f=ctrlOf(from),to=[];for(const n of nat)if(!n.bot&&n.id!==from&&(allied(f,ctrlOf(n.id))||ctrlOf(n.id)===f))to.push(n.id);
+  H_.chatId=(H_.chatId||0)+1;H_.chat.push({i:H_.chatId,f:from,t:text,to});while(H_.chat.length>40)H_.chat.shift();publishHost();
+  if(!self&&to.includes(P))chatIn(from,text)}
+function chatFromHost(g){if(!Array.isArray(g.chat))return;for(const m of g.chat){if(!m||!Number.isInteger(m.i)||m.i<=chatSeen)continue;chatSeen=m.i;
+  const to=Array.isArray(m.to)?m.to:Object.values(m.to||{});if(m.f!==P&&to.includes(P)&&nat[m.f])chatIn(m.f,censor(m.t))}}
+
+// ----- what allied bots say -----
+const pickOne=a=>a[(Math.random()*a.length)|0];
+function botVoice(b,lines){if(b.mega)return pickOne(['Miroslaw hears you.','Miroslaw does not need help. But Miroslaw is listening.','Stay out of Miroslaw’s way and we stay friends.']);return pickOne(lines)}
+function botSay(id,text,delay){setTimeout(()=>{const b=nat[id];if(!b||!b.alive||!allied(myNat(),id)||phase==='menu')return;chatIn(id,text,true)},delay)}
+function warsOf(b){const w=[];for(const o in b.grudge)if(b.grudge[o]>simTick&&nat[o]&&nat[o].alive&&!allied(b.id,+o))w.push(+o);return w}
+function nameIn(text){const t=text.toLowerCase();let best=-1,len=0;for(const n of nat)if(n.alive&&n.id!==myNat()&&n.name.length>len&&t.includes(n.name.toLowerCase())){best=n.id;len=n.name.length}return best}
+function botsAnswer(text){const ids=chatAllyIds().filter(i=>nat[i].bot);if(!ids.length)return;
+  const t=text.toLowerCase(),me=nat[P]?nat[P].name:'friend',named=nameIn(text);let n=0;
+  for(const id of ids.sort(()=>Math.random()-.5)){if(n>=2||Math.random()>.7&&ids.length>1)continue;n++;const b=nat[id],wars=warsOf(b),W=wars.length?nat[wars[0]].name:'';let r;
+    if(named>=0&&named!==id&&/attack|help|war|hit|kill|get|fight|nuke|invade|target|destroy/.test(t)){const N=nat[named].name;
+      r=wars.includes(named)?botVoice(b,[`Already on it. We're at war with ${N}.`,`${N}? We're fighting them right now.`]):allied(id,named)?botVoice(b,[`${N} is my ally too. I won't strike them.`,`I'm sworn to ${N} as well. Leave me out of that one.`]):botVoice(b,[`${N}, you say? I'll keep an eye on them.`,`Noted. ${N} is on my watch list now.`,`If ${N} moves on you, they'll have me to deal with too.`])}
+    else if(named===id)r=botVoice(b,['Yes? I’m listening.',`That’s me. What do you need, ${me}?`]);
+    else if(/\b(hi|hello|hey|yo|sup|hola|greetings|howdy)\b/.test(t))r=botVoice(b,[`Hello, ${me}!`,'Greetings, ally.',`Good to hear from you, ${me}.`]);
+    else if(/thank|thx|ty\b|appreciate/.test(t))r=botVoice(b,['Anytime.','That’s what allies are for.','Of course.']);
+    else if(/help|attack|war|enemy|defend|troops|save/.test(t))r=wars.length?botVoice(b,[`I'm busy fighting ${W}, but I've got your back.`,`My troops are tied up with ${W} right now. Hold on!`]):botVoice(b,['My borders are quiet. I’ll back you if anyone crosses you.','Ready when you are.']);
+    else if(/gold|money|cash|coins|rich/.test(t))r=botVoice(b,['My treasury is thin, sorry.','Gold is tight here too. Build more cities!']);
+    else if(/betray|trust|traitor|peace|friend/.test(t))r=botVoice(b,['I keep my word.','You can count on me.','Friends to the end.']);
+    else if(/\?/.test(t))r=botVoice(b,['Hard to say. Stay strong.','Ask me again after this war.','Who knows? Keep your borders tight.']);
+    else if(/\b(lol|haha|lmao|xd)\b/.test(t))r=botVoice(b,['Ha!','You’re funny, ally.']);
+    else r=botVoice(b,['Understood.',`Noted, ${me}.`,'Stay safe out there.','Agreed.','We stand together.']);
+    botSay(id,r,1200+Math.random()*2800+n*900)}}
+// bots text first when something happens
+function chatTick(){
+  if(chatGenV!==chatGenSeen){chatGenSeen=chatGenV;chatReset()}
+  const show=!!nat[P]&&(phase==='play'||phase==='over')&&$('overlay').hidden;$('chat').hidden=!show;
+  if(!show){if(chatOpen)chatClose(true);return}
+  if(chatOpen)chatRenderAllies();
+  if(!running||tut||phase!=='play')return;
+  const now=Date.now(),ids=chatAllyIds(),cur=new Set(ids),me=nat[P].name;
+  for(const id of ids)if(!chatPrev.has(id)&&nat[id].bot)botSay(id,botVoice(nat[id],[`Glad to stand with you, ${me}.`,`Allies! Let’s make our enemies nervous.`,`Our pact is sealed. Call on me if you need me.`]),1500+Math.random()*2000);
+  for(const id of chatPrev)if(!cur.has(id)&&nat[id]&&nat[id].bot&&nat[id].alive){/* the pact is gone: they can't text you any more */}
+  chatPrev=cur;
+  for(const id of ids){const b=nat[id];if(!b.bot)continue;const w=warsOf(b),seen=chatWars[id]||[];
+    for(const o of w)if(!seen.includes(o)&&now-(chatLastBot[id]||0)>45000&&!allied(myNat(),o)){chatLastBot[id]=now;
+      botSay(id,botVoice(b,[`We're at war with ${nat[o].name}. Any help is welcome!`,`${nat[o].name} is attacking us. Hit them if you can!`,`War with ${nat[o].name} has started. Watch your flank.`]),800)}
+    chatWars[id]=w;
+    // cheer when you hit their enemy
+    for(const a of attacks)if(a.a===myNat()&&w.includes(a.t)){const k=id+':'+a.t;if(!chatPHits[k]||now-chatPHits[k]>120000){chatPHits[k]=now;if(Math.random()<.5)botSay(id,botVoice(b,[`Good hit on ${nat[a.t].name}!`,`Yes! Keep pushing into ${nat[a.t].name}.`,'That’s how it’s done.']),1500)}}}
+  if(now>chatNextIdle){chatNextIdle=now+90000+Math.random()*120000;const bs=ids.filter(i=>nat[i].bot);
+    if(bs.length){const id=pickOne(bs),b=nat[id];const rival=nat.filter(n=>n.alive&&!n.zombie&&n.id!==id&&n.id!==myNat()&&!allied(id,n.id)).sort((x,y)=>y.tiles-x.tiles)[0];
+      const lines=['All quiet on my borders.','My cities are growing. How about yours?','Building up my defences. You should too.'];
+      if(rival)lines.push(`Our scouts say ${rival.name} is getting big. Keep an eye on them.`,`${rival.name} worries me. Let's not let them grow too much.`);
+      if(b.troops<cap(b)*.25)lines.push('My army is stretched thin right now.');
+      botSay(id,botVoice(b,lines),0)}}}
+setInterval(chatTick,1000);
+$('chatBtn').onclick=chatOpenNow;$('chatX').onclick=()=>chatClose();
+$('chatSend').onclick=()=>chatSendNow();
+$('chatIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&!e.isComposing){e.preventDefault();chatSendNow()}else if(e.key==='Escape'){chatClose();$('chatBtn').focus()}});
+$('chatPanel').addEventListener('pointerdown',e=>e.stopPropagation());$('chatPanel').addEventListener('wheel',e=>e.stopPropagation(),{passive:true});
+// ---------- rejoin after a refresh or a closed tab ----------
+// Solo: the match is rebuilt from its seed and every order you gave, replayed at top speed.
+// Online (joined games): you reconnect to the same seat with a secret token only your browser knows,
+// and the host sends every order since the start so your map catches up exactly.
+var soloRec=null,soloRolls=null,replayRolls=null,soloDirty=false,myTok='',rejoinIdx=-1,rejoinUntil=0;
+var SAVE_KEY='frontwake-rejoin';
+function readSave(){try{const v=JSON.parse(localStorage.getItem('frontwake-rejoin')||'null');if(!v||v.v!==BUILD)return null;
+  const age=Date.now()-(v.at||0);if(v.k==='online'&&age<20*60000&&v.code&&Number.isInteger(v.idx)&&v.tok)return v;if(v.k==='solo'&&age<24*3600000&&Array.isArray(v.o))return v}catch{}return null}
+function writeSave(v){try{localStorage.setItem(SAVE_KEY,JSON.stringify(v))}catch{}}
+function clearSave(){soloRec=null;soloDirty=false;try{localStorage.removeItem('frontwake-rejoin')}catch{}}
+function soloRand(){if(replayRolls)return replayRolls.length?replayRolls.shift():Math.random();const v=Math.random();if(soloRolls)soloRolls.push(v);return v}
+function flushSave(){if(soloRec&&mode==='solo'&&!tut&&(phase==='play'||phase==='over'||phase==='spawn')){soloRec.t=simTick;soloRec.at=Date.now();soloRec.playOn=playOn;writeSave(soloRec);soloDirty=false}
+  else if(mode==='client'&&clientCode&&myTok&&(phase==='play'||phase==='over'||phase==='spawn')&&P>0)writeSave({k:'online',v:BUILD,code:clientCode,idx:P,tok:myTok,at:Date.now()})}
+setInterval(()=>{if(soloDirty||mode==='client')flushSave()},3000);
+addEventListener('pagehide',flushSave);document.addEventListener('visibilitychange',()=>{if(document.hidden)flushSave()});
+
+function offerRejoin(s){writeSave(s); // keep it until they choose, even through another refresh
+  screen='rejoin';
+  const what=s.k==='solo'?`your solo match on ${esc(mapById(s.mapType).name||'the map')}`:`the online game <b>${esc(String(s.code).toUpperCase())}</b>`;
+  showCard(`<h1>Welcome <span>back</span></h1><p>You were previously in a game: ${what}. Would you like to rejoin?</p>
+  <div class="row rejoinrow"><button class="primary" id="rjYes">Rejoin</button><button id="rjNo">Cancel</button></div>`);
+  $('rjYes').focus();
+  $('rjNo').onclick=()=>{clearSave();showMenu()};
+  $('rjYes').onclick=()=>{if(s.k==='solo')soloRejoin(s);else{rejoinIdx=s.idx;rejoinUntil=Date.now()+15000;myTok=s.tok;joinGame(s.code)}}}
+
+function soloRejoin(s){
+  showCard(`<h1>Rejoining…</h1><p>Rebuilding your match: <b id="rjPct">0%</b></p>`);
+  setTimeout(()=>{try{
+    mode='solo';tut=null;nick=s.n||nick;diff=s.diff;botCount=s.bots;realCountries=s.rc;noAlly=s.na;zombieMode=s.zm;zombieWho=s.zw==='player'?'player':'bot';miroOn=s.mi;selectedMap=s.map;
+    setup(s.seed,s.mapType,[{n:s.n||nick,c:s.c||myColor}],0);P=0;lastPrev={seed:s.seed,type:s.mapType};
+    replayRolls=(s.rolls||[]).slice();soloBegin();replayRolls=null;
+    resyncing=true;const o=s.o;let oi=0;
+    const land=()=>{if(s.spawn>=0&&phase==='spawn'&&simTick>=s.st){chooseSpawn(s.spawn,true);running=false}};
+    const step=()=>{const t0=performance.now();
+      while(simTick<s.t&&performance.now()-t0<120){land();while(oi<o.length&&o[oi][0]<=simTick){const [,tile,r,k]=o[oi++];applyInput(P,tile,r,k)}if(phase==='spawn'){break}runTick()}
+      land();
+      if(simTick<s.t&&phase!=='spawn'){const pc=$('rjPct');if(pc)pc.textContent=Math.floor(simTick/Math.max(1,s.t)*100)+'%';setTimeout(step,0);return}
+      while(oi<o.length){const [,tile,r,k]=o[oi++];applyInput(P,tile,r,k)}
+      resyncing=false;shots=[];floats=[];blasts=[];dirty=true;playOn=!!s.playOn;
+      soloRec=s;soloRec.at=Date.now();soloRolls=null;
+      $('overlay').hidden=true;screen='game';
+      if(phase==='play'){running=true;$('banner').hidden=true;$('randSpot').hidden=true}
+      updateUI();toast('You’re back in your match.')};
+    step()}catch(e){console.error(e);clearSave();showMenu();toast('Couldn’t rebuild that match, sorry.')}},60)}
+if(bootSave)offerRejoin(bootSave);
 requestAnimationFrame(frame);
 })();
 </script>
