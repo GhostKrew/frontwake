@@ -302,6 +302,25 @@ label.chk{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--li
 label.chk input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--gold);flex:none}
 label.chk span{display:flex;flex-direction:column;gap:2px}
 label.chk b{font-size:15px}label.chk small{font-size:13px;color:var(--muted);line-height:1.35}
+.captimer{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:4;padding:7px 14px;border-radius:999px;background:var(--panel);border:1px solid var(--danger);color:var(--ink);font:600 13px var(--f-data);white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.4)}.captimer b{color:var(--danger)}
+.achtoast{position:absolute;left:50%;top:70px;transform:translateX(-50%);z-index:9;display:flex;gap:12px;align-items:center;padding:10px 18px 10px 14px;background:var(--panel);border:1px solid var(--gold);border-radius:12px;color:var(--gold);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.achtoast.in{animation:achin .5s cubic-bezier(.2,1.4,.4,1)}.achtoast small{display:block;font-size:11px;color:var(--muted);letter-spacing:.04em}.achtoast b{font:700 18px/1.1 var(--f-display);color:var(--ink)}
+@keyframes achin{from{transform:translate(-50%,-20px) scale(.8);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+.achbar{height:8px;border-radius:4px;background:var(--sea);overflow:hidden;margin:-4px 0 12px}.achbar i{display:block;height:100%;background:var(--gold)}
+.achgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;max-height:52vh;overflow-y:auto;padding-right:2px}
+.ach svg{flex:none}.ach{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--sea);color:#3b5566}
+.ach b{display:block;color:var(--muted);font-size:14px}.ach small{display:block;color:var(--muted);font-size:12px;line-height:1.35;opacity:.8}.ach em{display:block;font-style:normal;font-size:11px;color:var(--gold);margin-top:3px}
+.ach.got{border-color:color-mix(in srgb,var(--gold) 55%,var(--line));color:var(--gold)}.ach.got b{color:var(--ink)}.ach.got small{opacity:1}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:4px 0 14px}.dgrid>div{background:var(--sea);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.dgrid small{display:block;font-size:11px;color:var(--muted)}.dgrid b{display:block;font:700 19px/1.15 var(--f-display)}.dgrid em{display:block;font-style:normal;font-size:12px;color:var(--muted)}
+.estats{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px;margin:10px 0}.estats>div{background:var(--sea);border:1px solid var(--line);border-radius:8px;padding:7px 9px}
+.estats small{display:block;font-size:10.5px;color:var(--muted)}.estats b{font:600 15px/1.2 var(--f-data)}
+.spark{margin:4px 0 8px}.spark figcaption{font-size:11.5px;color:var(--muted);margin-bottom:3px}.spark svg{width:100%;height:62px;display:block;background:var(--sea);border-radius:8px;border:1px solid var(--line)}
+.standings{list-style:none;margin:6px 0 10px;padding:0;display:grid;gap:3px;counter-reset:s}.standings li{display:flex;align-items:center;gap:8px;padding:4px 8px;border-radius:6px;font-size:13.5px;counter-increment:s}
+.standings li::before{content:counter(s);width:14px;color:var(--muted);font:600 12px var(--f-data)}.standings li i{width:10px;height:10px;border-radius:50%}.standings li b{margin-left:auto;font:600 13px var(--f-data)}.standings li.me{background:color-mix(in srgb,var(--gold) 13%,transparent);color:var(--gold)}
+.dres{margin:6px 0 10px;padding:9px 12px;border-radius:8px;border:1px solid var(--gold);background:color-mix(in srgb,var(--gold) 10%,transparent);font-size:14px}
+@media (prefers-reduced-motion:reduce){.achtoast.in{animation:none}}
+
 .zrow{display:flex;gap:8px;align-items:stretch}.zrow label.chk{flex:1}
 .gear{flex:none;width:48px;border-radius:10px;padding:0;display:grid;place-items:center;background:var(--sea);border:1px solid var(--line);color:var(--muted);cursor:pointer}
 .gear:hover,.gear[aria-expanded="true"]{color:var(--gold);border-color:var(--gold)}.gear svg{transition:transform .3s}.gear[aria-expanded="true"] svg{transform:rotate(60deg)}
@@ -359,6 +378,8 @@ label.chk:has(input:focus-visible){outline:2px solid var(--gold);outline-offset:
     <div id="banner" hidden>Tap land to make landfall · drag to pan</div>
     <button id="randSpot" type="button" hidden>🎲 Random spot</button>
     <div id="teamPanel" class="teamp" hidden></div>
+    <div id="capTimer" class="captimer" role="status" hidden></div>
+    <div id="achToast" class="achtoast" role="status" hidden><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V17h3v3H8v-3h3v-2.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3zm0 4H6v1a2 2 0 0 0 1 1.7zm10 0v2.7A2 2 0 0 0 18 8V7z"/></svg><div><small>Achievement unlocked</small><b id="achName"></b></div></div>
     <div id="chat" class="chat" hidden>
       <button id="chatBtn" class="chatbtn" aria-label="Alliance chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 9.5h8M8 12.5h5" stroke-linecap="round"/></svg><span id="chatBadge" class="cbadge" hidden>0</span></button>
       <section id="chatPanel" class="cpanel" aria-label="Alliance chat" hidden>
@@ -636,6 +657,10 @@ const KINDS=[null,
 const BUILD_T={1:150,2:100,3:120,4:80,5:300,8:200,12:250,15:900,18:200,31:160};
 // buildings can be upgraded to level 5; each level adds the building's effect again (or more range/speed)
 const TAC=34,COBALT=35,TSAR=36;
+// capitals: build as many as you like; every building within CAPITOL_R tiles of one works 50% better.
+// One of them can be upgraded to your Country Capitol: buildings within MAIN_R tiles work twice as well, and it's the one enemies want to capture.
+const CAPITOL=42,CAPITOL_R=30,MAIN_R=45,PROMOTE_COST=10000,PROMOTE_T=200;BUILD_T[CAPITOL]=450;
+KINDS[CAPITOL]={id:'capitol',name:'Capital',cost:12000,desc:'Buildings within 30 tiles work 50% better. Upgrade one to your Country Capitol. Takes 45 s'};
 KINDS[TAC]={id:'tac',name:'Tactical Nuke',cost:15000,desc:'Small, fast bomb: wipes out everything within 13 tiles'};
 KINDS[COBALT]={id:'cobalt',name:'Cobalt Bomb',cost:250000,desc:'Wipes out 32 tiles and spreads wasteland twice as far'};
 KINDS[TSAR]={id:'tsar',name:'Tsar Bomba',cost:800000,desc:'Needs a level 2 silo. Gigantic blast: wipes out everything within 85 tiles'};
@@ -649,7 +674,8 @@ const MAX_LV=5,UPG=new Set([1,2,3,4,5,8,12,15,18,SAM]);
 const UPG_TXT={31:'Each level reaches 10 tiles farther and reloads 3 s faster.',5:'Level 3 unlocks the MIRV.',1:'Each level adds +500 troop cap and +3 gold/s.',2:'Each level adds +8 gold/s.',3:'Each level adds +15 troops/s regrowth.',4:'Each level widens its protected area by 5 tiles.',
   8:'Each level sends trade ships more often.',12:'Each level sends trade planes more often.',15:'Each level adds +30 gold/s.',18:'Each level adds +4 gold/s and one more railroad.'};
 const lvOf=b=>b.lv||1,upCost=b=>Math.round(KINDS[b.k].cost*.9*lvOf(b));
-function upgrade(id,tile){const i=bAt[tile];if(i<0)return false;const b=buildings[i],n=nat[id];if(!b||b.dead||bOwner(b)!==id||!UPG.has(b.k)||!ready(b)||lvOf(b)>=MAX_LV)return false;
+function upgrade(id,tile){const i=bAt[tile];if(i<0)return false;const b=buildings[i],n=nat[id];
+  if(b&&b.k===CAPITOL){if(b.dead||b.main||bOwner(b)!==id||!ready(b)||hasMain(id)||n.gold<PROMOTE_COST)return false;n.gold-=PROMOTE_COST;b.main=true;b.dur=PROMOTE_T;b.done=simTick+PROMOTE_T;return true}if(!b||b.dead||bOwner(b)!==id||!UPG.has(b.k)||!ready(b)||lvOf(b)>=MAX_LV)return false;
   const c=upCost(b);if(n.gold<c)return false;n.gold-=c;b.lv=lvOf(b)+1;b.dur=Math.round(bt(b.k)*.6);b.done=simTick+b.dur;return true}
 // the building of yours closest to a tile, within a few tiles
 function myBuildingNear(id,tile,r=6){const x0=tile%W,y0=(tile/W)|0;let best=null,bd=1e9;
@@ -706,15 +732,20 @@ function build(id,tile,k){const n=nat[id];if(!n||!n.alive||!KINDS[k]||tile<0||ti
     const dx=tile%W-from%W,dy=((tile/W)|0)-((from/W)|0),base=k===TAC?14:k===TSAR?55:k===11||k===COBALT?35:25;
     missiles.push({a:id,from,to:tile,t:0,r:BOMB_R[k],fall:BOMB_FALL[k]||0,dur:Math.min(k===TSAR?110:80,base+Math.round(Math.sqrt(dx*dx+dy*dy)/(k===TAC?28:20)))});return true}
   if(!canPlace(id,tile))return false;
-  n.gold-=c;n.b[k]++;bAt[tile]=buildings.length;buildings.push({t:tile,k,done:simTick+bt(k)});return true}
+  n.gold-=c;n.b[k]++;bAt[tile]=buildings.length;buildings.push(k===CAPITOL?{t:tile,k,o:id,done:simTick+bt(k)}:{t:tile,k,done:simTick+bt(k)});return true}
 function recount(){for(const n of nat){n.b=new Array(48).fill(0);n.e=new Array(48).fill(0);n.f=new Array(48).fill(0)}fortOwner.fill(-1);
   for(const s of ships){nat[s.a].b[s.k]++;nat[s.a].e[s.k]++}
   for(const q of planes)if(isFighter(q.k)){nat[q.a].b[q.k]++;nat[q.a].e[q.k]++}
-  for(const b of buildings){if(b.dead)continue;const o=bOwner(b);if(o<0)continue;nat[o].b[b.k]++;if(!ready(b)&&!(b.lv>1))continue;nat[o].f[b.k]++;nat[o].e[b.k]+=ready(b)?lvOf(b):lvOf(b)-1;
+  for(const n of nat){n.cap=-1;n.caps=null}
+  for(const b of buildings)if(b.k===CAPITOL&&!b.dead&&ready(b)&&own[b.t]===b.o){const n=nat[b.o];if(b.main)n.cap=b.t;(n.caps||(n.caps=[])).push(b)}
+  for(const b of buildings){if(b.dead)continue;const o=bOwner(b);if(o<0)continue;nat[o].b[b.k]++;if(!ready(b)&&!(b.lv>1))continue;nat[o].f[b.k]++;
+    let boost=1;if(nat[o].caps&&b.k!==CAPITOL)for(const c of nat[o].caps){const dx=b.t%W-c.t%W,dy=((b.t/W)|0)-((c.t/W)|0),d=dx*dx+dy*dy;
+      if(c.main&&d<=MAIN_R*MAIN_R)boost=2;else if(d<=CAPITOL_R*CAPITOL_R)boost=Math.max(boost,1.5)}
+    nat[o].e[b.k]+=(ready(b)?lvOf(b):lvOf(b)-1)*boost;
     if(b.k===4){const FR=FORT_R+(lvOf(b)-1)*5,x=b.t%W,y=(b.t/W)|0;for(let dy=-FR;dy<=FR;dy++)for(let dx=-FR;dx<=FR;dx++){if(dx*dx+dy*dy>FR*FR)continue;
       const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=W||yy>=H)continue;const i=yy*W+xx;if(own[i]===o)fortOwner[i]=o}}}}
 
-function addNation(name,rgb,bot){nat.push({id:nat.length,name,rgb,troops:3000,gold:400,b:new Array(48).fill(0),tiles:0,coast:0,sx:0,sy:0,alive:true,e:new Array(48).fill(0),f:new Array(48).fill(0),grudge:{},allies:{},req:{},bot,cool:20+Math.floor(rng()*30),bcool:60+Math.floor(rng()*120)});borders.push(new Set())}
+function addNation(name,rgb,bot){nat.push({id:nat.length,name,rgb,troops:3000,gold:400,b:new Array(48).fill(0),tiles:0,coast:0,sx:0,sy:0,alive:true,e:new Array(48).fill(0),f:new Array(48).fill(0),grudge:{},allies:{},req:{},cap:-1,capLost:0,capsTaken:0,bot,cool:20+Math.floor(rng()*30),bcool:60+Math.floor(rng()*120)});borders.push(new Set())}
 const PRE=["Ash","Bren","Cal","Dun","Esk","Fer","Gal","Hal","Isel","Kad","Mor","Orr","Quill","Sable","Tarn","Uld","Vess","Wyn","Thal","Ren"];
 const SUF=["mark","vale","moor","reach","gard","holt","wick","ford","crest","lund","haven","fell","by","mere","stead","wold","hurst","shire","dale","port"];
 const botName=k=>k<NAMES.length?NAMES[k]:PRE[k%20]+SUF[(Math.floor(k/20)+k)%20];
@@ -727,6 +758,10 @@ let noAlly=false,zombieMode=false;try{noAlly=localStorage.getItem('frontwake-noa
 // who is the horde: a bot, or one of the players (random or picked by the host)
 let zombieWho='bot',zombiePickMode='random',zombieTargetPeer='',zombieSetOpen=false,matchZombieHuman=-1;
 try{zombieWho=localStorage.getItem('frontwake-zwho')==='player'?'player':'bot';zombiePickMode=localStorage.getItem('frontwake-zpick')==='specific'?'specific':'random'}catch{}
+// match options: fog of war, team-ups at landing, capitals, storms
+let fogOpt=false,teamOpt=true,capOpt=false,stormOpt=false;
+try{fogOpt=localStorage.getItem('frontwake-fog')==='1';teamOpt=localStorage.getItem('frontwake-teams')!=='0';capOpt=localStorage.getItem('frontwake-caps')==='1';stormOpt=localStorage.getItem('frontwake-storms')==='1'}catch{}
+let matchFog=false,matchTeams=true,matchCaps=false,matchStorms=false,storms=[];
 let matchNoAlly=false,matchZombie=false;let miroOn=true;try{miroOn=localStorage.getItem('frontwake-miro')!=='0'}catch{}
 function pickCountries(M){ctryList=[];if(!M.real||!M.geo)return;const [cx,cy,sc]=M.geo,sep=Math.max(9,Math.round(W/110)),taken=[];
   for(const [name,lon,lat,col] of COUNTRIES){const X=lon*Math.PI/180,Y=1.25*dlog(dtan(Math.PI/4+.4*lat*Math.PI/180));
@@ -776,7 +811,7 @@ const docOf=b=>b.doc||DOC.balanced;
 function addBot(k){const C=useCountries&&ctryList[k];if(C){addNation(C.name,C.rgb,true);const n=nat[nat.length-1];n.home=C.home;n.doc=DOC[DOC_OF[C.name]||'balanced'];return}
   addNation(botName(k),hsl((k*137.5+190)%360,34,50),true)}
 function setup(seedV,type,humans,bots){chatGenV=(chatGenV|0)+1; // a new match: the chat starts empty
-  seed=seedV;rng=mulberry32(seed);genMap(seed,type);resetCam();playOn=false;matchNoAlly=noAlly&&!tut;matchZombie=zombieMode&&!tut;useCountries=realCountries&&!tut&&!!mapById(type).real;if(useCountries)pickCountries(mapById(type));else ctryList=[];own.fill(-1);bflag.fill(0);scorch.fill(0);dmark.fill(0);dlist=[];qh=qStart=qEnd=0;
+  seed=seedV;rng=mulberry32(seed);genMap(seed,type);resetCam();playOn=false;matchNoAlly=noAlly&&!tut;matchZombie=zombieMode&&!tut;matchFog=fogOpt&&!tut;matchTeams=teamOpt;matchCaps=capOpt&&!tut;matchStorms=stormOpt&&!tut;storms=[];useCountries=realCountries&&!tut&&!!mapById(type).real;if(useCountries)pickCountries(mapById(type));else ctryList=[];own.fill(-1);bflag.fill(0);scorch.fill(0);dmark.fill(0);dlist=[];qh=qStart=qEnd=0;
   nat=[];borders=[];attacks=[];boats=[];uidN=0;ships=[];planes=[];rails=[];repairs=[];railRR=0;traders=[];tradePaths=new Map();shots=[];floats=[];missiles=[];blasts=[];buildings=[];bAt.fill(-1);fortOwner.fill(-1);pending=new Map();simTick=0;dirty=true;
   // a human is a name, or {n,c} with the colour they picked
   humans.forEach((h,k)=>{const n=typeof h==='string'?h:String(h.n||'Player').slice(0,16),c=typeof h==='object'&&COLOR_OK.test(h.c||'')?hexRGB(h.c):HUMAN[k%HUMAN.length];addNation(n,c,false)});
@@ -885,6 +920,29 @@ function mergeDiplo(id,t,k){const n=nat[id],o=nat[t];if(!n||!o||!n.alive||!o.ali
     if(o.bot){if(o.tiles<n.tiles&&!o.zombie&&rng()<.6){mergeRealms(id,t);if(id===P)note(`${o.name} joined your realm.`)}else if(id===P)note(`${o.name} doesn’t want to merge.`);return}
     o.mreq[id]=simTick+REQ_TICKS;if(t===P)note(`${n.name} wants to merge realms with you. Right-click them to accept.`);if(id===P)note(`Asked ${o.name} to merge realms.`)}
   else if(k===33){if(n.mreq[t]>simTick){mergeRealms(id,t);if(id===P||t===P)note(`Realms merged. You now play as ${nat[ctrlOf(id)].name}.`)}}}
+// capitals: a realm's heart. Lose your Capitol and the captor loots 15% of your gold, and (with the Capitals option on) your troops and
+// gold grow slower until you build a new Capitol from the build menu (45 s). With the option on, every realm starts with a free one.
+function capSpot(n){const cx=Math.round(n.sx/Math.max(1,n.tiles)),cy=Math.round(n.sy/Math.max(1,n.tiles));let best=-1,bd=1e9;
+  for(let r=0;r<=40&&best<0;r+=2)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.abs(dx)!==r&&Math.abs(dy)!==r)continue;const x=cx+dx,y=cy+dy;if(x<0||y<0||x>=W||y>=H)continue;const i=y*W+x;if(canPlace(n.id,i)){const d=dx*dx+dy*dy;if(d<bd){bd=d;best=i}}}
+  return best}
+const hasMain=id=>buildings.some(b=>b.k===CAPITOL&&b.main&&!b.dead&&b.o===id);
+function stepCapitals(){
+  for(const b of buildings){if(b.k!==CAPITOL||b.dead||own[b.t]===b.o)continue;
+    // taken (or its land was lost): the capital falls. Losing the Country Capitol costs 15% of your gold, and with Capitals on, slows you down
+    const n=nat[b.o],by=own[b.t];b.dead=true;if(bAt[b.t]>=0&&buildings[bAt[b.t]]===b)bAt[b.t]=-1;if(!n)continue;
+    if(!b.main){if(n.id===ctrlOf(P))note(by>=0&&nat[by]?`${nat[by].name} took one of your capitals.`:'One of your capitals was destroyed.');else if(by===ctrlOf(P))note(`You took a capital from ${n.name}.`);continue}
+    n.capLost=simTick;
+    if(by>=0&&nat[by]){const loot=Math.floor(n.gold*.15);n.gold-=loot;nat[by].gold+=loot;nat[by].capsTaken++;
+      if(n.id===ctrlOf(P))note(`${nat[by].name} captured your Country Capitol and looted ${fmt(loot)} gold!${matchCaps?' Troops and gold grow slower until you upgrade another capital to Country Capitol.':''}`);
+      else if(by===ctrlOf(P))note(`You captured the Country Capitol of ${n.name} and looted ${fmt(loot)} gold!`)}
+    else if(n.id===ctrlOf(P))note('Your Country Capitol was destroyed!')}
+  for(const n of nat){if(!n.alive||n.tiles<8||n.mergedInto!==undefined||hasMain(n.id))continue;
+    const mine=buildings.filter(b=>b.k===CAPITOL&&!b.dead&&b.o===n.id);
+    if(matchCaps&&!n.capLost&&!mine.length){const t=capSpot(n);if(t>=0){bAt[t]=buildings.length;buildings.push({t,k:CAPITOL,o:n.id,main:true,done:simTick})}continue}
+    // bots: promote a finished capital, or build one (when they've lost theirs, or are rich enough to want the bonus)
+    if(!n.bot||n.zombie)continue;const rd=mine.find(b=>ready(b));
+    if(rd&&(matchCaps||n.gold>PROMOTE_COST*3)){upgrade(n.id,rd.t);continue}
+    if(!mine.length&&((matchCaps&&n.capLost)||(n.tiles>400&&n.gold>costOf(n,CAPITOL)*3))&&n.gold>=costOf(n,CAPITOL)){const t=capSpot(n);if(t>=0)build(n.id,t,CAPITOL)}}}
 function kill(id){const n=nat[id];n.alive=false;n.troops=0}
 function stepAttack(at){
   const A=nat[at.a];if(!A.alive)return false;
@@ -899,7 +957,7 @@ function stepAttack(at){
   // the fewer troops left in this push, the slower it goes, so it eases to a stop instead of halting
   // a fading push also loses troops to fatigue each tick, so the tail doesn't drag on
   if(at.troops<at.init*.6)at.troops-=Math.max(1,at.init*.012);
-  const pace=Math.max(.06,Math.min(1,dpow(at.troops/Math.max(1,at.init),1.2)));
+  const pace=Math.max(.06,Math.min(1,dpow(at.troops/Math.max(1,at.init),1.2)))*(matchStorms&&at.fx!==undefined&&inStorm(at.fx,at.fy)?.55:1);
   // odds: outnumber the defender and you sweep through; get outnumbered and you crawl (unclaimed land counts as even odds)
   const odds=D?Math.max(.25,Math.min(2.5,Math.sqrt(at.troops/Math.max(1,D.troops)))):1;
   let k=Math.min(cands.length,Math.max(1,Math.ceil(cands.length*.32*pace*odds)),Math.floor(at.troops/cost));
@@ -944,7 +1002,7 @@ function boatPath(id,tile){
 function launchBoat(id,tile,troops){if(boats.filter(b=>b.a===id).length>=MAXBOATS)return false;const r=boatPath(id,tile);if(!r)return false;
   boats.push({a:id,troops,path:r.path,pos:0,hp:30+Math.min(troops,600)*.1,uid:++uidN});return true}
 function stepBoats(){
-  boats=boats.filter(b=>{const A=nat[b.a];if(!A.alive)return false;b.pos+=BOAT_SPEED;if(b.pos<b.path.length-1)return true;
+  boats=boats.filter(b=>{const A=nat[b.a];if(!A.alive)return false;b.pos+=BOAT_SPEED*(matchStorms&&stormAt(b.path[Math.min(b.path.length-1,Math.floor(b.pos))])?.45:1);if(b.pos<b.path.length-1)return true;
     landTroops(b.a,b.path[b.path.length-1],b.troops);return false})}
 function landTroops(a,L,troops){const A=nat[a],o=own[L];
   if(o===a||allied(a,o)){A.troops+=troops;return}
@@ -961,6 +1019,14 @@ function launchAirlift(id,tile,troops){if(!land[tile]||own[tile]===id)return fal
 const boatTile=b=>b.path[Math.min(b.path.length-1,Math.floor(b.pos))];
 const d2=(a,b)=>{const dx=a%W-b%W,dy=((a/W)|0)-((b/W)|0);return dx*dx+dy*dy};
 function fire(s,tgtTile,dmgTo){const T=SHIPT[s.k];dmgTo.hp-=T.dmg;s.cd=T.cool;shots.push({a:s.at,b:tgtTile,at:performance.now(),big:s.k===10})}
+function stepStorms(){
+  for(const s of storms){s.x+=s.vx;s.y+=s.vy;s.age++;if(s.age<s.life&&s.r<s.R)s.r=Math.min(s.R,s.r+.5);if(s.age>=s.life)s.r-=.6}
+  storms=storms.filter(s=>s.r>2&&s.x>-s.R&&s.y>-s.R&&s.x<W+s.R&&s.y<H+s.R);
+  for(const q of planes)if(q.k!==16&&inStorm(q.x,q.y))q.hp-=.12;
+  const max=Math.min(4,1+Math.floor(W*H/700000));
+  if(storms.length<max&&rng()<1/600){const a=rng()*6.283185307179586,v=.12+rng()*.18,R=28+Math.floor(rng()*38);
+    const s={x:Math.floor(rng()*W),y:Math.floor(rng()*H),vx:dcos(a)*v,vy:dsin(a)*v,r:4,R,age:0,life:700+Math.floor(rng()*600),id:++uidN};storms.push(s);
+    const me=nat[ctrlOf(P)];if(me&&me.tiles){const dx=me.sx/me.tiles-s.x,dy=me.sy/me.tiles-s.y;if(dx*dx+dy*dy<(R+60)*(R+60))note('A storm is forming near your realm.')}}}
 function seaPath(from,to){if(land[from]||land[to])return null;const fx=from%W,fy=(from/W)|0,tx=to%W,ty=(to/W)|0,m=80,x0=Math.max(0,Math.min(fx,tx)-m),x1=Math.min(W-1,Math.max(fx,tx)+m),y0=Math.max(0,Math.min(fy,ty)-m),y1=Math.min(H-1,Math.max(fy,ty)+m);
   bstamp++;const q=[from];bseen[from]=bstamp;bpar[from]=-1;let found=false;
   for(let h=0;h<q.length;h++){const w=q[h];if(w===to){found=true;break}
@@ -981,8 +1047,9 @@ function stepShips(){
     else if(chase>=0&&!hold)s.tgt=chase;
     else if(!shotTgt&&(s.tgt<0||s.tgt===s.at||s.stuck>8)){s.stuck=0;s.tgt=-1;const hx=s.home%W,hy=(s.home/W)|0;
       for(let t=0;t<12;t++){const x=hx+Math.round((rng()-.5)*120),y=hy+Math.round((rng()-.5)*120);if(x<0||y<0||x>=W||y>=H)continue;const i=y*W+x;if(!land[i]){s.tgt=i;break}}}
-    if(s.path){s.mv+=T.speed;while(s.mv>=1&&s.path){s.mv--;s.pi++;if(s.pi>=s.path.length){s.home=s.at;s.path=null;s.tgt=-1;break}s.at=s.path[s.pi]}}
-    else if(s.tgt>=0&&!hold){s.mv+=T.speed;while(s.mv>=1){s.mv--;let best=s.at,bd=d2(s.at,s.tgt);for(let k=0;k<4;k++){const n=nbs[s.at*4+k];if(n>=0&&!land[n]){const d=d2(n,s.tgt);if(d<bd){bd=d;best=n}}}
+    const sf=matchStorms&&stormAt(s.at)?.5:1;
+    if(s.path){s.mv+=T.speed*sf;while(s.mv>=1&&s.path){s.mv--;s.pi++;if(s.pi>=s.path.length){s.home=s.at;s.path=null;s.tgt=-1;break}s.at=s.path[s.pi]}}
+    else if(s.tgt>=0&&!hold){s.mv+=T.speed*sf;while(s.mv>=1){s.mv--;let best=s.at,bd=d2(s.at,s.tgt);for(let k=0;k<4;k++){const n=nbs[s.at*4+k];if(n>=0&&!land[n]){const d=d2(n,s.tgt);if(d<bd){bd=d;best=n}}}
       if(best===s.at){s.stuck++;s.mv=0;break}s.at=best}}}
   ships=ships.filter(s=>s.hp>0&&nat[s.a].alive);boats=boats.filter(b=>b.hp>0)}
 // ---------- trade ----------
@@ -996,7 +1063,9 @@ function waterPath(from,to){const key=from+'>'+to;if(tradePaths.has(key))return 
   tradePaths.set(key,path);return path}
 // ---------- aircraft ----------
 const MAX_TRADE_PLANES=60;
-function flyTo(q,tx,ty,sp){const dx=tx-q.x,dy=ty-q.y,d=Math.sqrt(dx*dx+dy*dy);if(d<=sp){q.x=tx;q.y=ty;return true}q.x+=dx/d*sp;q.y+=dy/d*sp;return false}
+function inStorm(x,y){if(!matchStorms)return false;for(const s of storms){if(s.age<30)continue;const dx=x-s.x,dy=y-s.y;if(dx*dx+dy*dy<s.r*s.r)return true}return false}
+const stormAt=i=>inStorm(i%W,(i/W)|0);
+function flyTo(q,tx,ty,sp){if(matchStorms&&inStorm(q.x,q.y))sp*=.5;const dx=tx-q.x,dy=ty-q.y,d=Math.sqrt(dx*dx+dy*dy);if(d<=sp){q.x=tx;q.y=ty;return true}q.x+=dx/d*sp;q.y+=dy/d*sp;return false}
 const pd2=(q,x,y)=>((q.x-x)*(q.x-x))+((q.y-y)*(q.y-y));
 function airStrike(a,cx,cy,R){
   const lost=new Map();
@@ -1129,7 +1198,7 @@ function detonate(a,c,R,fall=0){
   blasts.push({c,r:R,at:performance.now()})}
 
 // the one way any player's order enters the simulation
-function applyInput(id,tile,r,k){id=ctrlOf(id);if(k===37){joinTeam(id,ctrlOf(tile));return}
+function applyInput(id,tile,r,k){id=ctrlOf(id);if(k===37){if(matchTeams)joinTeam(id,ctrlOf(tile));return}
   if(k===41){const q=planes.find(p=>p.uid===r&&p.a===id&&isFighter(p.k)&&p.hp>0);if(q){q.mx=tile%W;q.my=(tile/W)|0;return}
     const sh=ships.find(x=>x.uid===r&&x.a===id&&x.hp>0);if(sh){const path=seaPath(sh.at,tile);if(path){sh.path=path;sh.pi=0;sh.mv=0}else if(id===P)note("Your ship can't find a sea route there.")}return}if(k===32||k===33)return;
   if(k===27){landHuman(id,tile);return}
@@ -1142,7 +1211,7 @@ function applyInput(id,tile,r,k){id=ctrlOf(id);if(k===37){joinTeam(id,ctrlOf(til
   if(k===17){build(id,tile,17);return}
   if(k>=20&&k<=25){if(tile>=0&&tile<nat.length)diplomacy(id,tile,k,r);return}
   if(k===16&&land[tile]&&allied(id,own[tile]))return;if(k===16){const n=nat[id];if(!n||!n.alive)return;const send=Math.floor(n.troops*r/100);if(send>=5&&launchAirlift(id,tile,send))n.troops-=send;return}
-  if((k>=1&&k<=15)||k===18||k===SAM||(k>=TAC&&k<=TSAR)||(k>=38&&k<=40)){build(id,tile,k);return}const n=nat[id];if(!n||!n.alive||tile<0||tile>=N||!land[tile])return;const t=own[tile];
+  if((k>=1&&k<=15)||k===18||k===SAM||(k>=TAC&&k<=TSAR)||(k>=38&&k<=40)||k===CAPITOL){build(id,tile,k);return}const n=nat[id];if(!n||!n.alive||tile<0||tile>=N||!land[tile])return;const t=own[tile];
   if(t===id||allied(id,t))return;const send=Math.floor(n.troops*r/100);if(send<5)return;
   if(landReach(id,tile)){n.troops-=send;launch(id,t,send,tile%W,(tile/W)|0)}
   else if(launchBoat(id,tile,send))n.troops-=send}
@@ -1261,8 +1330,9 @@ function runTick(){
   const list=pending.get(simTick);if(list){for(const [n,t,r,k] of list)applyInput(n,t,r,k|0);pending.delete(simTick)}
   if(nat[P]&&nat[P].mergedInto!==undefined){P=ctrlOf(P);updateUI()}
   recount();
-  for(const n of nat){if(!n.alive)continue;const m=cap(n);const bm=n.bot?DF():null;if(n.troops<m)n.troops+=(1+n.tiles*.012+n.e[3]*1.5)*(1-n.troops/m)*(bm?bm.regen:1)*(n.mega?(n.zombie?1.45:1.7):1)*(n.zfac||1)*(n.pz?.88:1);
-    n.gold+=(1+n.tiles*.005+n.e[1]*.3+n.e[2]*.8+n.e[15]*3+n.e[18]*.4)*(bm?bm.gold:1)*(n.mega?(n.zombie?1.45:1.7):1)*(n.zfac||1)*(n.pz?.88:1)}
+  for(const n of nat){if(!n.alive)continue;const m=cap(n);const bm=n.bot?DF():null;if(n.troops<m)n.troops+=(1+n.tiles*.012+n.e[3]*1.5)*(1-n.troops/m)*(bm?bm.regen:1)*(n.mega?(n.zombie?1.45:1.7):1)*(n.zfac||1)*(n.pz?.88:1)*(matchCaps&&n.capLost&&n.cap<0?.6:1);
+    n.gold+=(1+n.tiles*.005+n.e[1]*.3+n.e[2]*.8+n.e[15]*3+n.e[18]*.4)*(bm?bm.gold:1)*(n.mega?(n.zombie?1.45:1.7):1)*(n.zfac||1)*(n.pz?.88:1)*(matchCaps?(n.capLost&&n.cap<0?.75:n.cap>=0?1.1:1):1)}
+  if(simTick%5===0)stepCapitals();
   for(const n of nat)if(n.alive&&n.bot)botThink(n);
   attacks=attacks.filter(stepAttack);
   if(simTick%CREEP_EVERY===0)creep();
@@ -1275,6 +1345,7 @@ function runTick(){
   stepBoats();
   stepSams();
   stepMissiles();
+  if(matchStorms)stepStorms();
   for(const n of nat)if(n.alive&&n.tiles===0)kill(n.id);
   if(simTick%50===0)recordChecksum();
   if(simTick%3===0)updateUI();
@@ -1403,7 +1474,7 @@ function drawFronts(){
 function drawBoats(alpha){
   const s=Math.max(6,Math.min(16,scale*2.6));
   for(const b of boats){const A=nat[b.a];const vp=Math.max(0,b.pos-BOAT_SPEED*(1-alpha)),i0=Math.min(b.path.length-1,Math.floor(vp)),i1=Math.min(b.path.length-1,i0+1),f=vp-i0;
-    const t0=b.path[i0],t1=b.path[i1];const tx=lerp(t0%W,t1%W,f),ty=lerp((t0/W)|0,(t1/W)|0,f);
+    const t0=b.path[i0],t1=b.path[i1];if(b.a!==ctrlOf(P)&&fogged(t0))continue;const tx=lerp(t0%W,t1%W,f),ty=lerp((t0/W)|0,(t1/W)|0,f);
     const x=ox+(tx+.5)*scale,y=oy+(ty+.5)*scale;
     if(b.a===P){ctx.strokeStyle='rgba(242,193,78,.45)';ctx.lineWidth=1.5;ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(x,y);
       for(let j=i1;j<b.path.length;j+=2){const t=b.path[j];ctx.lineTo(ox+(t%W+.5)*scale,oy+(((t/W)|0)+.5)*scale)}ctx.stroke();ctx.setLineDash([])}
@@ -1416,7 +1487,7 @@ function drawBoats(alpha){
       ctx.strokeText(fmt(b.troops),x,y+s*.5);ctx.fillText(fmt(b.troops),x,y+s*.5)}}}
 function drawShips(alpha){
   const s=Math.max(9,Math.min(22,scale*3.4));
-  for(const sh of ships){const pv=sh.prev??sh.at,x=ox+(lerp(pv%W,sh.at%W,alpha)+.5)*scale,y=oy+(lerp((pv/W)|0,(sh.at/W)|0,alpha)+.5)*scale;if(x<-30||y<-30||x>vw+30||y>vh+30)continue;
+  for(const sh of ships){if(sh.a!==ctrlOf(P)&&fogged(sh.at))continue;const pv=sh.prev??sh.at,x=ox+(lerp(pv%W,sh.at%W,alpha)+.5)*scale,y=oy+(lerp((pv/W)|0,(sh.at/W)|0,alpha)+.5)*scale;if(x<-30||y<-30||x>vw+30||y>vh+30)continue;
     const c=nat[sh.a].rgb,z=s*SHIPT[sh.k].size;ctx.fillStyle='#5d6b74';ctx.strokeStyle='#08141e';ctx.lineWidth=1.5;drawIcon(ctx,sh.k,x,y,z);
     ctx.fillStyle=`rgb(${c[0]},${c[1]},${c[2]})`;ctx.fillRect(x-z*.42,y+z*.08,z*.84,z*.14);
     if(sh.hp<sh.max){ctx.fillStyle='#08141e';ctx.fillRect(x-z/2,y-z*.8,z,3);ctx.fillStyle=sh.hp>sh.max*.4?'#7bd88f':'#e8705a';ctx.fillRect(x-z/2,y-z*.8,z*sh.hp/sh.max,3)}}
@@ -1444,7 +1515,7 @@ function drawShips(alpha){
     else if(selUnit)selUnit=null;
     ctx.restore()}
   // aircraft
-  for(const q of planes){const px=q.px??q.x,py=q.py??q.y,fx=lerp(px,q.x,alpha),fy=lerp(py,q.y,alpha),x=ox+(fx+.5)*scale,y=oy+(fy+.5)*scale;if(x<-30||y<-30||x>vw+30||y>vh+30)continue;
+  for(const q of planes){if(q.a!==ctrlOf(P)&&fogged(Math.round(q.y)*W+Math.round(q.x)))continue;const px=q.px??q.x,py=q.py??q.y,fx=lerp(px,q.x,alpha),fy=lerp(py,q.y,alpha),x=ox+(fx+.5)*scale,y=oy+(fy+.5)*scale;if(x<-30||y<-30||x>vw+30||y>vh+30)continue;
     const hd=Math.atan2(q.y-py,q.x-px)||0,c=nat[q.a].rgb,z=q.k===14||q.k===16?Math.max(12,Math.min(24,scale*3.6)):isFighter(q.k)?Math.max(10,Math.min(18,scale*2.8)):Math.max(9,Math.min(15,scale*2.3));
     ctx.save();ctx.translate(x,y);ctx.rotate(hd);if(q.k===40&&ctrlOf(P)!==q.a)ctx.globalAlpha=.45;ctx.fillStyle=q.k===0||q.k===16?`rgb(${c[0]},${c[1]},${c[2]})`:q.k===40?'#2b3236':'#4b565d';ctx.strokeStyle='#08141e';ctx.lineWidth=1.2;drawIcon(ctx,q.k===0?15:q.k,0,0,z);
     if(q.k!==0&&q.k!==16){ctx.fillStyle=`rgb(${c[0]},${c[1]},${c[2]})`;ctx.fillRect(-z*.35,-z*.08,z*.5,z*.16)}else{ctx.fillStyle='#f2c14e';ctx.beginPath();ctx.arc(0,0,z*.12,0,Math.PI*2);ctx.fill()}
@@ -1495,8 +1566,8 @@ function drawSamRings(){drawSamReload();if(scale<1.5)return;ctx.save();ctx.setLi
     if(x<-R||y<-R||x>vw+R||y>vh+R)continue;ctx.beginPath();ctx.arc(x,y,R,0,Math.PI*2);ctx.stroke()}ctx.restore()}
 function drawBuildings(){drawSamRings();
   const s=Math.max(5,Math.min(16,scale*2.4));if(scale<1.2&&buildings.length>600)return;
-  for(const b of buildings){if(b.dead)continue;const o=bOwner(b);if(o<0&&b.k!==15)continue;const x=ox+((b.t%W)+.5)*scale,y=oy+(((b.t/W)|0)+.5)*scale;
-    if(x<-20||y<-20||x>vw+20||y>vh+20)continue;const c=o>=0?nat[o].rgb:[150,156,160],z=b.k===15?s*1.2:s;
+  for(const b of buildings){if(b.dead)continue;const o=bOwner(b);if(o<0&&b.k!==15)continue;if(fogged(b.t))continue;const x=ox+((b.t%W)+.5)*scale,y=oy+(((b.t/W)|0)+.5)*scale;
+    if(x<-20||y<-20||x>vw+20||y>vh+20)continue;const c=o>=0?nat[o].rgb:[150,156,160],z=b.k===15?s*1.2:b.main?s*1.5:s;if(b.main&&!b.dead){ctx.strokeStyle='#f2c14e';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,z*.95,0,Math.PI*2);ctx.stroke()}
     const building=b.done>simTick;ctx.globalAlpha=building?.5:1;
     ctx.fillStyle=`rgb(${Math.min(255,c[0]*1.25)},${Math.min(255,c[1]*1.25)},${Math.min(255,c[2]*1.25)})`;ctx.strokeStyle='#08141e';ctx.lineWidth=Math.max(1,z/7);
     drawIcon(ctx,b.k,x,y,z);ctx.globalAlpha=1;
@@ -1518,6 +1589,7 @@ function drawIcon(g,k,x,y,s){const h=s/2;g.beginPath();
     g.moveTo(x-h*.3,y-h*.1);g.lineTo(x,y-h);g.lineTo(x+h*.3,y-h*.1);g.closePath()}
   else if(k===16){const w=.9;g.moveTo(x+h,y);g.lineTo(x+h*.2,y-h*.18);g.lineTo(x-h*.1,y-h*w);g.lineTo(x-h*.35,y-h*w);g.lineTo(x-h*.2,y-h*.18);g.lineTo(x-h*.75,y-h*.15);g.lineTo(x-h,y-h*.5);g.lineTo(x-h,y+h*.5);g.lineTo(x-h*.75,y+h*.15);g.lineTo(x-h*.2,y+h*.18);g.lineTo(x-h*.35,y+h*w);g.lineTo(x-h*.1,y+h*w);g.lineTo(x+h*.2,y+h*.18);g.closePath();g.moveTo(x+h*.15,y);g.arc(x,y,h*.15,0,Math.PI*2)}
   else if(k===12){g.rect(x-h,y+h*.2,h*2,h*.45);g.rect(x+h*.25,y-h,h*.45,h*1.2);g.rect(x+h*.05,y-h,h*.85,h*.35)}
+  else if(k===CAPITOL){for(let i=0;i<10;i++){const r=i%2?h*.42:h,a=-Math.PI/2+i*Math.PI/5;g.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}g.closePath()}
   else if(k===38){g.moveTo(x+h,y);g.lineTo(x-h*.2,y-h*.75);g.lineTo(x-h*.55,y-h*.75);g.lineTo(x-h*.35,y-h*.12);g.lineTo(x-h,y-h*.38);g.lineTo(x-h*.82,y);g.lineTo(x-h,y+h*.38);g.lineTo(x-h*.35,y+h*.12);g.lineTo(x-h*.55,y+h*.75);g.lineTo(x-h*.2,y+h*.75);g.closePath()}
   else if(k===39){g.moveTo(x+h,y);g.lineTo(x+h*.5,y-h*.2);g.lineTo(x+h*.1,y-h*.2);g.lineTo(x-h*.05,y-h);g.lineTo(x-h*.4,y-h);g.lineTo(x-h*.3,y-h*.2);g.lineTo(x-h*.75,y-h*.2);g.lineTo(x-h,y-h*.55);g.lineTo(x-h,y+h*.55);g.lineTo(x-h*.75,y+h*.2);g.lineTo(x-h*.3,y+h*.2);g.lineTo(x-h*.4,y+h);g.lineTo(x-h*.05,y+h);g.lineTo(x+h*.1,y+h*.2);g.lineTo(x+h*.5,y+h*.2);g.closePath()}
   else if(k===40){g.moveTo(x+h*.9,y);g.lineTo(x-h*.8,y-h);g.lineTo(x-h*.5,y-h*.3);g.lineTo(x-h*.75,y);g.lineTo(x-h*.5,y+h*.3);g.lineTo(x-h*.8,y+h);g.closePath()}
@@ -1537,12 +1609,46 @@ function drawPicks(){const list=pickView.filter(([id])=>leadOf(id)===id);if(myPi
     ctx.fillStyle=`rgba(${n.rgb[0]},${n.rgb[1]},${n.rgb[2]},.35)`;ctx.strokeStyle=`rgb(${n.rgb})`;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x,y,R,0,Math.PI*2);ctx.fill();ctx.stroke();
     ctx.font='700 13px "IBM Plex Sans", system-ui, sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.lineWidth=3;ctx.strokeStyle='rgba(8,20,30,.9)';ctx.fillStyle='#fff';
     const team=nat.filter(q=>!q.bot&&leadOf(q.id)===id),lab=team.some(q=>q.id===P)?(team.length>1?'Your team':'You'):team.map(q=>q.name).join(' & ');ctx.strokeText(lab,x,y-R-3);ctx.fillText(lab,x,y-R-3)}}
+// ---------- fog of war ----------
+// You see your realm and your allies' realms, about 14 tiles past their borders, and around your jets, ships and boats.
+let fogVis=null,fogD=null,fogCv=document.createElement('canvas'),fogImg=null,fogStamp=-1,fogLive=false;
+const fogged=i=>fogLive&&fogVis&&!fogVis[i];
+function fogOnNow(){return matchFog&&!!nat[P]&&nat[P].alive&&(phase==='play'||phase==='over')}
+function fogUpdate(){fogLive=fogOnNow();if(!fogLive)return;
+  if(!fogVis||fogVis.length!==N){fogVis=new Uint8Array(N);fogD=new Uint8Array(N);fogCv.width=W;fogCv.height=H;fogImg=fogCv.getContext('2d').createImageData(W,H);const d=fogImg.data;for(let i=0;i<N;i++){d[i*4]=12;d[i*4+1]=24;d[i*4+2]=34}}
+  const me=ctrlOf(P),fr=nat.map(n=>n.alive&&(n.id===me||allied(me,n.id)));
+  fogVis.fill(0);fogD.fill(255);const Q=[],R=14;
+  for(let i=0;i<N;i++){const o=own[i];if(o>=0&&fr[o])fogVis[i]=1}
+  for(const n of nat)if(fr[n.id])for(const i of borders[n.id]){fogD[i]=0;Q.push(i)}
+  for(let h=0;h<Q.length;h++){const i=Q[h],d=fogD[i];fogVis[i]=1;if(d>=R)continue;for(let k=0;k<4;k++){const j=nbs[i*4+k];if(j>=0&&fogD[j]>d+1){fogD[j]=d+1;Q.push(j)}}}
+  const disc=(cx,cy,r)=>{cx=Math.round(cx);cy=Math.round(cy);for(let y=Math.max(0,cy-r);y<=Math.min(H-1,cy+r);y++){const w=Math.floor(Math.sqrt(r*r-(y-cy)*(y-cy)));for(let x=Math.max(0,cx-w);x<=Math.min(W-1,cx+w);x++)fogVis[y*W+x]=1}};
+  for(const q of planes)if(fr[q.a])disc(q.x,q.y,isFighter(q.k)?24:12);
+  for(const v of ships)if(fr[v.a])disc(v.at%W,(v.at/W)|0,18);
+  for(const b of boats)if(fr[b.a]){const t=b.path[Math.min(b.path.length-1,Math.floor(b.pos))];disc(t%W,(t/W)|0,8)}
+  const d=fogImg.data;for(let i=0;i<N;i++)d[i*4+3]=fogVis[i]?0:175;
+  fogCv.getContext('2d').putImageData(fogImg,0,0)}
+setInterval(()=>{if(matchFog)fogUpdate();else fogLive=false},400);
+function drawStorms(now){if(!matchStorms||!storms.length)return;ctx.save();
+  for(const s of storms){const x=ox+(s.x+.5)*scale,y=oy+(s.y+.5)*scale,R=s.r*scale;if(x+R<0||y+R<0||x-R>vw||y-R>vh)continue;
+    const g=ctx.createRadialGradient(x,y,R*.1,x,y,R);g.addColorStop(0,'rgba(70,82,96,.55)');g.addColorStop(.7,'rgba(58,70,84,.38)');g.addColorStop(1,'rgba(58,70,84,0)');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,R,0,Math.PI*2);ctx.fill();
+    const t=now/1400+s.id;ctx.strokeStyle='rgba(205,220,232,.32)';ctx.lineWidth=Math.max(1.5,R*.03);
+    for(let a=0;a<3;a++){ctx.beginPath();ctx.arc(x,y,R*(.35+a*.2),t+a*2.1,t+a*2.1+1.9);ctx.stroke()}
+    // the odd lightning flash
+    const f=(Math.sin(now/97+s.id*13)+Math.sin(now/61+s.id*7));if(f>1.85){ctx.strokeStyle='rgba(255,246,200,.9)';ctx.lineWidth=2;ctx.beginPath();let lx=x+R*.2*Math.sin(s.id),ly=y-R*.4;ctx.moveTo(lx,ly);for(let k=0;k<4;k++){lx+=(k%2?-1:1)*R*.08;ly+=R*.13;ctx.lineTo(lx,ly)}ctx.stroke()}}
+  ctx.restore()}
+function drawCapitals(){if(!matchCaps)return;const z=Math.max(9,Math.min(20,scale*3));ctx.save();
+  for(const n of nat){if(!n.alive||n.cap<0)continue;const i=n.cap;if(n.id!==ctrlOf(P)&&fogged(i))continue;const x=ox+(i%W+.5)*scale,y=oy+(((i/W)|0)+.5)*scale;if(x<-20||y<-20||x>vw+20||y>vh+20)continue;
+    ctx.beginPath();for(let k=0;k<10;k++){const r=k%2?z*.42:z,a=-Math.PI/2+k*Math.PI/5;ctx.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}ctx.closePath();
+    ctx.fillStyle=n.id===ctrlOf(P)?'#f2c14e':`rgb(${n.rgb})`;ctx.strokeStyle='#08141e';ctx.lineWidth=2;ctx.fill();ctx.stroke()}
+  ctx.restore()}
 function draw(){
   const now=performance.now(),alpha=Math.min(1,Math.max(0,(now-tickAt)/100));
   paint(now);
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#0b1f2e';ctx.fillRect(0,0,cv.width,cv.height);
   ctx.imageSmoothingEnabled=false;ctx.drawImage(off,ox,oy,W*scale,H*scale);
   drawScenery();
+  fogLive=fogOnNow();if(fogLive&&fogVis&&fogVis.length===N){ctx.imageSmoothingEnabled=true;ctx.drawImage(fogCv,ox,oy,W*scale,H*scale);ctx.imageSmoothingEnabled=false}
   if(phase==='spawn'&&mode!=='solo'){drawPicks();const left=Math.max(0,Math.ceil((pickEndLocal-Date.now())/1000)),b=$('banner');
     const t=`${myPick>=0?'Spot chosen · tap to change':'Tap land to choose where you start'} · ${left}s`;if(b.textContent!==t)b.textContent=t}
   if(phase!=='play'&&phase!=='over'&&phase!=='spawn')return;
@@ -1558,6 +1664,7 @@ function draw(){
   drawShips(alpha);
   drawMissiles(alpha);
   drawFronts();
+  drawStorms(now);
   if(dragK&&dragTile>=0){const x=ox+((dragTile%W)+.5)*scale,y=oy+(((dragTile/W)|0)+.5)*scale,okp=placeable(P,dragTile,dragK)&&nat[P].gold>=costOf(nat[P],dragK);
     ctx.strokeStyle=okp?'#7bd88f':'#e8705a';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x,y,Math.max(10,scale*4),0,Math.PI*2);ctx.stroke();
     if(dragK===4){ctx.setLineDash([4,4]);ctx.beginPath();ctx.arc(x,y,FORT_R*scale,0,Math.PI*2);ctx.stroke();ctx.setLineDash([])}}
@@ -1565,7 +1672,7 @@ function draw(){
     if(menuHover===4||isBomb(menuHover)||menuHover===14){ctx.setLineDash([4,4]);ctx.strokeStyle=menuHover===4?'#f2c14e':'#e8705a';ctx.beginPath();ctx.arc(x,y,(isBomb(menuHover)?BOMB_R[menuHover]:menuHover===14?AIR.bomber.r:FORT_R)*scale,0,Math.PI*2);ctx.stroke();ctx.setLineDash([])}}
   ctx.textAlign='center';ctx.textBaseline='middle';
   for(const n of nat){const c=n.tiles;if(!n.alive||!c||c<10)continue;
-    const raw=Math.sqrt(c)*scale*.38;if(raw<9&&n.id!==P)continue;const fs=Math.max(10,Math.min(30,raw));const px=ox+(n.sx/c+.5)*scale,py=oy+(n.sy/c+.5)*scale;
+    const raw=Math.sqrt(c)*scale*.38;if(raw<9&&n.id!==P)continue;if(n.id!==ctrlOf(P)&&fogged(Math.round(n.sy/c)*W+Math.round(n.sx/c)))continue;const fs=Math.max(10,Math.min(30,raw));const px=ox+(n.sx/c+.5)*scale,py=oy+(n.sy/c+.5)*scale;
     ctx.font=`700 ${fs}px "Saira Condensed", "Arial Narrow", sans-serif`;ctx.lineWidth=3;ctx.strokeStyle='rgba(8,20,30,.75)';ctx.fillStyle=n.id===P?'#fff4d0':'#f1f5f6';
     const label=n.id===P&&mode!=='solo'?n.name+' (you)':allied(P,n.id)?n.name+' · ally':n.name;
     ctx.strokeText(label,px,py-fs*.35);ctx.fillText(label,px,py-fs*.35);
@@ -1704,7 +1811,7 @@ function tap(e){
 }
 cv.addEventListener('pointermove',e=>{const tip=$('tip');if(ptrs.size){tip.hidden=true;return}if(e.pointerType!=='mouse'||phase!=='play'){tip.hidden=true;return}
   const i=tileAt(e);if(i<0||!land[i]){tip.hidden=true;return}
-  const o=own[i];tip.textContent=(o<0?'Unclaimed land':`${nat[o].name}${allied(P,o)?' · ally':''}${nat[o].doc?' · '+nat[o].doc.label:''} · ${fmt(nat[o].troops)} troops · ${nat[o].tiles} tiles`)+' · '+TER_NAME[terr[i]]+(scorch[i]?' · nuclear wasteland':'');
+  const o=fogged(i)?-2:own[i];tip.textContent=(o===-2?'Hidden by fog of war':o<0?'Unclaimed land':`${nat[o].name}${allied(P,o)?' · ally':''}${nat[o].doc?' · '+nat[o].doc.label:''} · ${fmt(nat[o].troops)} troops · ${nat[o].tiles} tiles`)+' · '+TER_NAME[terr[i]]+(scorch[i]?' · nuclear wasteland':'');
   const r=cv.getBoundingClientRect();tip.style.left=Math.max(4,Math.min(e.clientX-r.left+14,r.width-tip.offsetWidth-8))+'px';tip.style.top=(e.clientY-r.top+14)+'px';tip.hidden=false});
 cv.addEventListener('pointerleave',()=>$('tip').hidden=true);
 
@@ -1758,6 +1865,13 @@ function openBuild(cx0,cy0){
     rb.onclick=()=>{order(i,0,26);toast('Repair started. It takes 65 s.');closeBuild()};m.append(rb);
     note('Nuclear wasteland: you can hold it, but nothing can be built here until it is repaired.')}
   const near=(mine||sea)?myBuildingNear(P,i):null;
+  if(near&&near.k===CAPITOL){const up=document.createElement('button');up.type='button';up.className='upg';up.setAttribute('role','menuitem');
+    const busy=!ready(near),other=hasMain(ctrlOf(P))&&!near.main;up.disabled=busy||near.main||other||me.gold<PROMOTE_COST;
+    const ic=document.createElement('canvas');ic.width=ic.height=28;const g=ic.getContext('2d');g.fillStyle='#f2c14e';g.strokeStyle='#08141e';g.lineWidth=2;drawIcon(g,CAPITOL,14,14,18);
+    const tx=document.createElement('span');tx.className='bt';const nm=document.createElement('b');nm.textContent=near.main?'Country Capitol':'Upgrade to Country Capitol';
+    const ds=document.createElement('small');ds.textContent=near.main?(busy?'Being upgraded…':'Your realm’s heart. Buildings within 45 tiles work twice as well.'):busy?'Still building. Wait for it to finish.':other?'You already have a Country Capitol. Only one is allowed.':'Buildings within 45 tiles work twice as well. Only one per realm. Takes 20 s.';tx.append(nm,ds);
+    const pr=document.createElement('span');pr.className='bp';pr.textContent=near.main?'':fmt(PROMOTE_COST);up.append(ic,tx,pr);
+    up.onclick=()=>{order(near.t,0,19);toast('Upgrading to Country Capitol. It takes 20 s.');closeBuild()};m.append(up)}
   if(near&&UPG.has(near.k)){const lv=lvOf(near),up=document.createElement('button');up.type='button';up.className='upg';up.setAttribute('role','menuitem');
     const busy=!ready(near),maxed=lv>=MAX_LV,c=upCost(near);up.disabled=busy||maxed||me.gold<c;
     const ic=document.createElement('canvas');ic.width=ic.height=28;const g=ic.getContext('2d');g.fillStyle='#f2c14e';g.strokeStyle='#08141e';g.lineWidth=2;drawIcon(g,near.k,14,14,18);
@@ -1768,7 +1882,7 @@ function openBuild(cx0,cy0){
   if(mine&&!ok&&!near&&!scorch[i])note('Too close to another building for new buildings. Pick a spot at least 8 tiles away.');
   const coastal=mine&&shipSpot(P,i)>=0,hasPort=!!nearestPort(P,i),hasAir=me.e[12]>0,hasSilo=me.e[5]>0,hasSilo3=nearestSilo(P,i,MIRV_SILO_LV)>=0,hasSilo2=nearestSilo(P,i,2)>=0,rig=sea&&rigOk(P,i);
   const mkItem=(k,box)=>{const K=KINDS[k],c=costOf(me,k),b=document.createElement('button');b.type='button';b.setAttribute('role','menuitem');
-    b.disabled=((k<=5||k===8||k===12||k===18)&&!ok)||(isWar(k)&&!hasPort)||((isFighter(k)||k===14||k===16)&&!hasAir)||(isBomb(k)&&!hasSilo)||(k===17&&!hasSilo3)||(k===TSAR&&!hasSilo2)||(k===15&&!rig)||me.gold<c;const ic=document.createElement('canvas');ic.width=ic.height=28;const g=ic.getContext('2d');g.fillStyle=isBomb(k)||k===14?'#e8705a':'#f2c14e';if(k===16&&nat[P].e[12]>0&&planes.filter(q=>q.a===P&&q.k===16).length>=MAX_AIRLIFT)b.disabled=true;g.strokeStyle='#08141e';g.lineWidth=2;drawIcon(g,k,14,14,18);
+    b.disabled=((k<=5||k===8||k===12||k===18||k===CAPITOL)&&!ok)||(isWar(k)&&!hasPort)||((isFighter(k)||k===14||k===16)&&!hasAir)||(isBomb(k)&&!hasSilo)||(k===17&&!hasSilo3)||(k===TSAR&&!hasSilo2)||(k===15&&!rig)||me.gold<c;const ic=document.createElement('canvas');ic.width=ic.height=28;const g=ic.getContext('2d');g.fillStyle=isBomb(k)||k===14?'#e8705a':'#f2c14e';if(k===16&&nat[P].e[12]>0&&planes.filter(q=>q.a===P&&q.k===16).length>=MAX_AIRLIFT)b.disabled=true;g.strokeStyle='#08141e';g.lineWidth=2;drawIcon(g,k,14,14,18);
     const tx=document.createElement('span');tx.className='bt';const nm=document.createElement('b');nm.textContent=K.name;const ds=document.createElement('small');ds.textContent=K.desc;tx.append(nm,ds);
     const pr=document.createElement('span');pr.className='bp';pr.textContent=k===16?ratio()+'% troops':fmt(c);
     b.append(ic,tx,pr);b.onmouseenter=b.onfocus=()=>menuHover=k;b.onmouseleave=()=>menuHover=0;
@@ -1777,7 +1891,7 @@ function openBuild(cx0,cy0){
   // sort what you can do here into a few tabs so the menu stays short
   const hostile=!mine&&!sea&&!allied(P,foe);
   const cats=mine?[
-      {id:'eco',label:'Economy',kinds:[1,2,18,12].concat(coastal?[8]:[]),notes:[!coastal&&'Right-click your land near the sea to build a port.']},
+      {id:'eco',label:'Economy',kinds:[1,2,18,12,CAPITOL].concat(coastal?[8]:[]),notes:[!coastal&&'Right-click your land near the sea to build a port.']},
       {id:'mil',label:'Military',kinds:[3,4,SAM,5],notes:[]},
       {id:'jets',label:'Air force',kinds:[13,38,39,40],notes:[!hasAir&&'Jets need a finished airport.','Tip: click one of your jets or warships, then click the map to send it there.']}]
     :sea?[
@@ -1835,7 +1949,7 @@ function hostTeamAsk(from,to){if(!H_||!H_.picking||from===to||to<0||to>=H_.playe
   renderTeamPanel();publishHost()}
 function askTeam(k){if(mode==='host')hostTeamAsk(0,k);else{mySeq++;myActs.push([mySeq,k,0,32]);if(myActs.length>10)myActs.shift();game?.presence({acts:myActs}).catch(()=>{});toast('Asked to team up.')}}
 // the panel shown while picking: everyone in the match, with a Team up button
-function renderTeamPanel(){const box=$('teamPanel');if(!box)return;if(phase!=='spawn'||mode==='solo'){box.hidden=true;return}
+function renderTeamPanel(){const box=$('teamPanel');if(!box)return;if(phase!=='spawn'||mode==='solo'||!matchTeams){box.hidden=true;return}
   const humans=nat.filter(n=>!n.bot);if(humans.length<2){box.hidden=true;return}
   const me=P,mine=leadOf(me);let h='<h4>Team up before you land</h4>';
   for(const n of humans){if(n.id===me)continue;const same=leadOf(n.id)===mine,asked=teamReq.some(([x,y])=>x===me&&y===n.id),theyAsked=teamReq.some(([x,y])=>x===n.id&&y===me);
@@ -1868,7 +1982,7 @@ function hostBeginPlay(){if(!H_.picking)return;H_.picking=false;clearInterval(H_
   for(let k=0;k<H_.players.length;k++){const L=leadOf(k);if(L===k)continue;H_.inputId++;const e=[H_.inputId,simTick+1,k,L,0,37];logOrder(e);addPending(e[1],k,L,0,37)}
   beginPlay();publishHost()}
 function beginPlay(){phase='play';running=true;$('banner').hidden=true;$('randSpot').hidden=true;pickView=[];renderTeamPanel();miroWarn();updateUI()}
-function order(tile,r,k=0){
+function order(tile,r,k=0){trackOrder(k);
   if(tut)tut.ev.push({k,r,tile});
   if(mode==='solo'){if(soloRec&&!resyncing){soloRec.o.push([simTick,tile,r,k]);soloDirty=true}applyInput(P,tile,r,k);updateUI()}
   else if(mode==='host'){schedule(P,tile,r,k)}
@@ -1884,7 +1998,7 @@ let earlyOrders=new Map(),askedFrom=0,askedAt=0;
 // the host has given, at top speed, until it catches up. Whatever made it drift, the replay lands on the host's exact state.
 let startArgs=null,resyncing=false,resyncs=0;
 // change this on every update: players on different versions of the game can never stay in step
-const BUILD='2026-12-10a';
+const BUILD='2026-12-10e';
 function startResync(){if(mode!=='client'||!startArgs||resyncing)return;
   if(++resyncs>4){if(!desynced){desynced=true;toast("Your map keeps drifting from the host's. Leave and rejoin if things look off.")}return}
   const keep={playOn,shownDead,phase,cx:camX,cy:camY,z:zoom};
@@ -2025,7 +2139,7 @@ function kickPlayer(peer){if(mode!=='host'||!H_||!peer||H_.kicked.includes(peer)
   if(H_.phase==='lobby'){H_.players=H_.players.filter(x=>x.p!==peer);announce({code:H_.code,n:nick,c:H_.players.length});renderRoomLobby()}
   publishHost();toast(H_.phase==='lobby'?`${name} was kicked.`:`${name} was kicked. Their realm stands idle.`)}
 function publishHost(){if(!game||!H_)return;
-  game.presence({n:nick,g:{v:BUILD,phase:H_.phase,diff,map:H_.map,type:H_.type,seed:H_.seed,bots:H_.bots,players:H_.players,tm:H_.picking?hostSyncTeams():null,na:noAlly?1:0,zm:zombieMode?1:0,zw:zombieWho,zh:Number.isInteger(H_.zh)?H_.zh:-1,mi:miroOn?1:0,pick:H_.picking?1:0,pickLeft:H_.picking?Math.max(0,Math.ceil((H_.pickEnd-Date.now())/1000)):0,picks:H_.picking?H_.picks:null,rc:realCountries?1:0,more:H_.more?1:0,chat:H_.chat&&H_.chat.length?H_.chat:null,kick:H_.kicked,tick:simTick,log:H_.log,iid:H_.inputId,back:H_.backFrom>0?H_.hist.filter(e=>e[0]>=H_.backFrom).slice(0,300):null,ck:H_.ck}}).catch(()=>{})}
+  game.presence({n:nick,g:{v:BUILD,phase:H_.phase,diff,map:H_.map,type:H_.type,seed:H_.seed,bots:H_.bots,players:H_.players,tm:H_.picking?hostSyncTeams():null,na:noAlly?1:0,zm:zombieMode?1:0,zw:zombieWho,zh:Number.isInteger(H_.zh)?H_.zh:-1,mi:miroOn?1:0,pick:H_.picking?1:0,pickLeft:H_.picking?Math.max(0,Math.ceil((H_.pickEnd-Date.now())/1000)):0,picks:H_.picking?H_.picks:null,rc:realCountries?1:0,fo:fogOpt?1:0,tg:teamOpt?1:0,cp:capOpt?1:0,sm:stormOpt?1:0,more:H_.more?1:0,chat:H_.chat&&H_.chat.length?H_.chat:null,kick:H_.kicked,tick:simTick,log:H_.log,iid:H_.inputId,back:H_.backFrom>0?H_.hist.filter(e=>e[0]>=H_.backFrom).slice(0,300):null,ck:H_.ck}}).catch(()=>{})}
 function newCode(){const a='abcdefghjkmnpqrstuvwxyz23456789';let s='';for(let i=0;i<5;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
 
 async function hostGame(){
@@ -2079,7 +2193,7 @@ function onGamePeers(ch){
       for(const p of peers){const idx=H_.players.findIndex(x=>x.p===p.peer);if(idx<1||H_.kicked.includes(p.peer))continue;
         const cm=p.presence?.chat;if(Array.isArray(cm))for(const c of cm){if(!Array.isArray(c))continue;const [cs,ct]=c;if(!Number.isInteger(cs)||cs<=(H_.chatSeq[p.peer]||0))continue;H_.chatSeq[p.peer]=cs;hostChat(idx,String(ct||''))}
         const acts=p.presence?.acts;if(!Array.isArray(acts))continue;
-        for(const a of acts){if(!Array.isArray(a))continue;const [s,tile,r,kk]=a;const k=Number.isInteger(kk)&&((kk>=0&&kk<=19)||(kk>=20&&kk<=36)||(kk>=38&&kk<=41))?kk:0;
+        for(const a of acts){if(!Array.isArray(a))continue;const [s,tile,r,kk]=a;const k=Number.isInteger(kk)&&((kk>=0&&kk<=19)||(kk>=20&&kk<=36)||(kk>=38&&kk<=42))?kk:0;
           if(!Number.isInteger(s)||s<=(H_.lastSeq[p.peer]||0))continue;H_.lastSeq[p.peer]=s;
           if(k===32){if(H_.picking&&Number.isInteger(tile))hostTeamAsk(idx,tile);continue}
           if(k===27){if(H_.picking&&Number.isInteger(tile)&&!spawnProblem(tile,Object.entries(H_.picks).filter(([q])=>+q!==idx).map(([,t])=>t))){H_.picks[idx]=tile;refreshPickView();publishHost()}continue}
@@ -2104,7 +2218,7 @@ function onGamePeers(ch){
         const idx=Array.isArray(g.players)?g.players.findIndex(x=>x.p===myPeer):-1;
         if(idx<0&&rejoinIdx>=0&&Date.now()<rejoinUntil)return; // waiting for the host to hand our seat back
         if(idx<0){const rj=rejoinIdx>=0;rejoinIdx=-1;leaveOnline();showMenu();return toast(rj?"Couldn't rejoin. The match may have ended.":"That game already started without you.")}
-        diff=[0,1,2].includes(g.diff)?g.diff:1;realCountries=!!g.rc;noAlly=!!g.na;zombieMode=!!g.zm;zombieWho=g.zw==='player'?'player':'bot';matchZombieHuman=Number.isInteger(g.zh)?g.zh:-1;miroOn=g.mi!==0;
+        diff=[0,1,2].includes(g.diff)?g.diff:1;realCountries=!!g.rc;noAlly=!!g.na;zombieMode=!!g.zm;fogOpt=!!g.fo;teamOpt=g.tg!==0;capOpt=!!g.cp;stormOpt=!!g.sm;zombieWho=g.zw==='player'?'player':'bot';matchZombieHuman=Number.isInteger(g.zh)?g.zh:-1;miroOn=g.mi!==0;
         startArgs=[g.seed|0,mapById(g.type).id==='random'?'pangaea':mapById(g.type).id,g.players.map(x=>({n:String(x.n).slice(0,16),c:String(x.c||'')})),Math.max(0,Math.min(400,g.bots|0)),idx];resyncs=0;resyncing=false;
         startOnline(...startArgs);
         if(rejoinIdx>=0){resyncing=true;toast('Rejoining the match… catching up.')}
@@ -2141,7 +2255,11 @@ function optToggles(){return `<label class="chk"><input type="checkbox" id="noAl
   <label class="chk"><input type="checkbox" id="miroC" ${miroOn?'checked':''}><span><b>Miroslaw</b><small>A 1 in 5 chance that the powerful bot Miroslaw joins the match.</small></span></label>
   <div class="zrow"><label class="chk"><input type="checkbox" id="zombieC" ${zombieMode?'checked':''}><span><b>Zombie mode</b><small id="zDesc">${zombieDesc()}</small></span></label>
     <button type="button" class="gear" id="zGear" aria-label="Zombie mode settings" aria-expanded="${zombieSetOpen}" aria-controls="zSet" ${zombieMode?'':'hidden'}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.5 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button></div>
-  <div class="zset" id="zSet" ${zombieMode&&zombieSetOpen?'':'hidden'}>${zombieSetHtml()}</div>`}
+  <div class="zset" id="zSet" ${zombieMode&&zombieSetOpen?'':'hidden'}>${zombieSetHtml()}</div>
+  <label class="chk"><input type="checkbox" id="fogC" ${fogOpt?'checked':''}><span><b>Fog of war</b><small>You only see land near your own realm, your allies, and your jets and ships.</small></span></label>
+  <label class="chk"><input type="checkbox" id="capC" ${capOpt?'checked':''}><span><b>Capitals</b><small>Every realm starts with a Country Capitol (★). Lose it and the captor loots your treasury, and your troops and gold grow slower until you upgrade another capital.</small></span></label>
+  <label class="chk"><input type="checkbox" id="stormC" ${stormOpt?'checked':''}><span><b>Storms</b><small>Storms drift across the map. They slow boats, ships and attacks, and damage aircraft caught inside.</small></span></label>
+  ${mode==='host'?`<label class="chk"><input type="checkbox" id="teamC" ${teamOpt?'checked':''}><span><b>Teaming</b><small>Players can join forces into one realm while picking where to land.</small></span></label>`:''}`}
 function zombieDesc(){return zombieWho==='player'?'One player becomes the Zombie Horde (a bit weaker than the bot horde). Everyone else teams up to destroy it.':'Team up with your friends against a huge Zombie Horde. It grows stronger for every player. Destroy it to win.'}
 // the players who could become the horde: everyone in the host's lobby, or just you in solo
 function zombieCandidates(){return mode==='host'&&H_?H_.players.map((p,i)=>({id:i===0?'host':p.p,n:p.n,c:p.c||`rgb(${HUMAN[i%HUMAN.length]})`,me:i===0})):[{id:'host',n:nick,c:myColor,me:true}]}
@@ -2156,6 +2274,8 @@ function wireOpts(onSet){const a=$('noAllyC'),z=$('zombieC'),mi=$('miroC');
   if(a)a.onchange=()=>{noAlly=a.checked;try{localStorage.setItem('frontwake-noally',noAlly?'1':'0')}catch{}onSet&&onSet()};
   if(z)z.onchange=()=>{zombieMode=z.checked;try{localStorage.setItem('frontwake-zombie',zombieMode?'1':'0')}catch{}
     $('zGear').hidden=!zombieMode;if(!zombieMode){$('zSet').hidden=true}else if(zombieSetOpen)$('zSet').hidden=false;onSet&&onSet()};
+  for(const [id,key,set] of [['fogC','frontwake-fog',v=>fogOpt=v],['capC','frontwake-caps',v=>capOpt=v],['stormC','frontwake-storms',v=>stormOpt=v],['teamC','frontwake-teams',v=>teamOpt=v]]){const el=$(id);if(!el)continue;
+    el.onchange=()=>{set(el.checked);try{localStorage.setItem(key,el.checked?'1':'0')}catch{}onSet&&onSet()}}
   wireZombieSet(onSet)}
 function wireZombieSet(onSet){const g=$('zGear'),box=$('zSet');if(!g||!box)return;
   // a player who left can't be the horde any more
@@ -2179,10 +2299,10 @@ function botSlider(min,label){const v=Math.max(min,botCount);
   <input type="range" id="bots" min="${min}" max="400" step="1" value="${v}"><div class="ticks"><span>${min}</span><span>100</span><span>200</span><span>300</span><span>400</span></div></div>`}
 function wireBots(onSet){const el=$('bots');const f=()=>{botCount=+el.value;$('botsV').textContent=el.value;onSet&&onSet()};el.oninput=f;botCount=+el.value}
 function soloBegin(){const fresh=!replayRolls;if(fresh)soloRolls=[];
-    const M=mapById(mapType);useCountries=realCountries&&!!M.real;if(useCountries)pickCountries(M);else ctryList=[];matchNoAlly=noAlly;matchZombie=zombieMode;matchZombieHuman=zombieMode&&zombieWho==='player'?0:-1;
+    const M=mapById(mapType);useCountries=realCountries&&!!M.real;if(useCountries)pickCountries(M);else ctryList=[];matchNoAlly=noAlly;matchZombie=zombieMode;matchFog=fogOpt;matchCaps=capOpt;matchStorms=stormOpt;storms=[];matchZombieHuman=zombieMode&&zombieWho==='player'?0:-1;
     for(let b=0;b<botCount;b++)addBot(b);maybeMiroslaw();maybeZombie();placeRest(P);shownDead=false;$('banner').textContent='Rivals have landed. Tap open land to pick your spot · drag to pan';
     $('overlay').hidden=true;phase='spawn';screen='game';$('banner').hidden=false;$('randSpot').hidden=false;$('exitBtn').hidden=false;$('modeTag').hidden=false;$('modeTag').textContent='SOLO · '+DF().name.toUpperCase();
-  if(fresh&&!tut){soloRec={k:'solo',v:BUILD,seed:lastPrev.seed,mapType,map:selectedMap,n:nick,c:myColor,diff,bots:botCount,rc:realCountries,na:noAlly,zm:zombieMode,zw:zombieWho,mi:miroOn,rolls:soloRolls,spawn:-1,st:0,o:[],t:0,at:Date.now()};soloRolls=null;flushSave()}}
+  if(fresh&&!tut){soloRec={k:'solo',v:BUILD,seed:lastPrev.seed,mapType,map:selectedMap,n:nick,c:myColor,diff,bots:botCount,rc:realCountries,na:noAlly,zm:zombieMode,zw:zombieWho,mi:miroOn,fo:fogOpt,cp:capOpt,sm:stormOpt,dk:dailyRun?dailyRun.key:'',rolls:soloRolls,spawn:-1,st:0,o:[],t:0,at:Date.now()};soloRolls=null;flushSave()}}
 function previewMap(id){const m=resolveMap(id);setup(m.seed,m.type,[{n:nick,c:myColor}],0);lastPrev={seed:m.seed,type:m.type};return m}
 var lastPrev=null;
 let screen='menu';
@@ -2244,7 +2364,7 @@ function showMenu(){
     <button class="mode" id="mHost"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"/></svg><b>Host</b><span>Open an online game for friends</span></button>
     <button class="mode" id="mJoin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M14 4h5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-5"/></svg><b>Join</b><span>Find a friend's game or enter a code</span></button>
   </div>
-  <div class="menurow"><button class="tutbtn" id="mTut">Play the tutorial</button><button class="tutbtn" id="mGuide">Read the guide</button></div>
+  <div class="menurow"><button class="tutbtn" id="mDaily">Daily challenge</button><button class="tutbtn" id="mAch">Achievements</button><button class="tutbtn" id="mTut">Play the tutorial</button><button class="tutbtn" id="mGuide">Read the guide</button></div>
   <details class="howto"><summary>How to play</summary><ul class="how"><li>Your realm slowly settles empty land around it on its own. Troops regrow over time, and more land means a bigger army.</li>
   <li>Tap land next to your border to send part of your troops there. Tap land across the water to send them by boat.</li>
   <li>You earn gold over time. Drag a building from the bottom bar onto your land, or right-click (press and hold) your land. Buildings take a few seconds to finish.</li>
@@ -2254,7 +2374,7 @@ function showMenu(){
   <div class="credit credit-in"><span>Made by:</span><a href="https://www.youtube.com/@Ghost-Krew" target="_blank" rel="noopener">GhostKrew</a></div>`);
   $('credit').hidden=false;
   wireIdentity();
-  $('mSolo').onclick=showSolo;$('mHost').onclick=showHost;$('mJoin').onclick=showOnline;$('mTut').onclick=startTutorial;$('mGuide').onclick=()=>showTutorial(0);
+  $('mSolo').onclick=showSolo;$('mHost').onclick=showHost;$('mJoin').onclick=showOnline;$('mTut').onclick=startTutorial;$('mDaily').onclick=showDaily;$('mAch').onclick=showAchievements;$('mGuide').onclick=()=>showTutorial(0);
 }
 // ---------- playable tutorial ----------
 const TSTEPS=[
@@ -2343,7 +2463,7 @@ function showTutorial(i){screen='tutorial';const T=TUT[i];
   if(i>0)$('tBack').onclick=()=>showTutorial(i-1);
   if($('tNext'))$('tNext').onclick=()=>showTutorial(i+1);if($('tPlay'))$('tPlay').onclick=showSolo;$('tMenu').onclick=showMenu;
   ($('tNext')||$('tPlay')).focus()}
-function showSolo(){
+function showSolo(){dailyRun=null;
   screen='solo';mode='solo';previewMap(selectedMap);P=0;
   showCard(`<div class="titlebar"><button type="button" class="backarrow" id="backTop" aria-label="Back to main menu" title="Main menu"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1>Solo</h1></div><p>Pick a map and how many rival realms share it, then choose where to land.</p>
   <div class="field"><h2>Map</h2><div id="maplist"></div></div>
@@ -2459,7 +2579,7 @@ function end(won,why,byAlliance,how){
   showCard(`<h1>${won?'Victory':'<span style="color:var(--danger)">Defeated</span>'}</h1>
   <p>${won&&how==='horde'?`Your horde overran the world after ${Math.round(simTick/10)} seconds.`:won&&how==='zombie'?`The Zombie Horde is destroyed after ${Math.round(simTick/10)} seconds. ${nat.filter(n=>!n.bot).length>1?'You saved the world together.':'You saved the world.'}`:won?(byAlliance?`Every realm left standing is your ally. Your alliance rules the world after ${Math.round(simTick/10)} seconds.`:`You hold ${(me.tiles/totalLand*100).toFixed(0)}% of the world after ${Math.round(simTick/10)} seconds.`):esc(why)}</p>
   ${canMore?`<button class="primary" id="more">Keep playing</button><p class="note">${mode!=='solo'?'The match keeps running for everyone while this card is up. ':''}The map stays as it is and the match won't end again until you leave.${byAlliance&&won?' To fight on, right-click an ally and break the alliance.':''}</p>`:''}
-  <div class="row">${mode==='solo'?`<button class="${canMore?'':'primary'}" id="again">Play again</button>`:''}<button id="toMenu" class="${mode==='solo'||canMore?'':'primary'}">Main menu</button></div>`);
+  ${endStats(won,how,byAlliance)}<div class="row">${mode==='solo'?`<button class="${canMore?'':'primary'}" id="again">Play again</button>`:''}<button id="toMenu" class="${mode==='solo'||canMore?'':'primary'}">Main menu</button></div>`);
   if($('again'))$('again').onclick=showSolo;$('toMenu').onclick=showMenu;
   if($('more'))$('more').onclick=keepPlaying;
 }
@@ -2633,7 +2753,7 @@ function offerRejoin(s){writeSave(s); // keep it until they choose, even through
 function soloRejoin(s){
   showCard(`<h1>Rejoining…</h1><p>Rebuilding your match: <b id="rjPct">0%</b></p>`);
   setTimeout(()=>{try{
-    mode='solo';tut=null;nick=s.n||nick;diff=s.diff;botCount=s.bots;realCountries=s.rc;noAlly=s.na;zombieMode=s.zm;zombieWho=s.zw==='player'?'player':'bot';miroOn=s.mi;selectedMap=s.map;
+    mode='solo';tut=null;nick=s.n||nick;diff=s.diff;botCount=s.bots;realCountries=s.rc;noAlly=s.na;zombieMode=s.zm;zombieWho=s.zw==='player'?'player':'bot';miroOn=s.mi;fogOpt=!!s.fo;capOpt=!!s.cp;stormOpt=!!s.sm;dailyRun=s.dk&&s.dk===dailyInfo().key?dailyInfo():null;selectedMap=s.map;
     setup(s.seed,s.mapType,[{n:s.n||nick,c:s.c||myColor}],0);P=0;lastPrev={seed:s.seed,type:s.mapType};
     replayRolls=(s.rolls||[]).slice();soloBegin();replayRolls=null;
     resyncing=true;const o=s.o;let oi=0;
@@ -2649,6 +2769,106 @@ function soloRejoin(s){
       if(phase==='play'){running=true;$('banner').hidden=true;$('randSpot').hidden=true}
       updateUI();toast('You’re back in your match.')};
     step()}catch(e){console.error(e);clearSave();showMenu();toast('Couldn’t rebuild that match, sorry.')}},60)}
+// ---------- match stats, achievements and the daily challenge ----------
+// All of this watches the match from the outside (it never changes the sim), so it's safe online.
+var dailyRun=null;let mstat=null,statGen=-1;
+function statReset(){mstat={peakLand:0,peakTroops:0,attacks:0,builds:0,nukes:0,maxJets:0,maxShips:0,maxAllies:0,lowLate:100,series:[],miroSeen:false,miroDead:false}}
+function trackOrder(k){if(!mstat)return;if(k===0)mstat.attacks++;else if(isBomb(k))mstat.nukes++;else if((k>=1&&k<=15)||k===18||k===SAM||(k>=38&&k<=40))mstat.builds++}
+function statTick(){if(chatGenV!==statGen){statGen=chatGenV;statReset()}
+  if(!mstat||!nat[P]||(phase!=='play'&&phase!=='over')||!totalLand||resyncing)return;
+  const me=nat[ctrlOf(P)];if(!me)return;const land=me.tiles/totalLand*100;
+  mstat.peakLand=Math.max(mstat.peakLand,land);mstat.peakTroops=Math.max(mstat.peakTroops,me.troops);
+  if(simTick>1200&&me.alive)mstat.lowLate=Math.min(mstat.lowLate,land);
+  const jets=planes.filter(q=>q.a===me.id&&isFighter(q.k)).length,navy=ships.filter(v=>v.a===me.id).length,al=Object.keys(me.allies).filter(i=>nat[i]&&nat[i].alive).length;
+  mstat.maxJets=Math.max(mstat.maxJets,jets);mstat.maxShips=Math.max(mstat.maxShips,navy);mstat.maxAllies=Math.max(mstat.maxAllies,al);
+  if(simTick%50<10&&(!mstat.series.length||mstat.series[mstat.series.length-1][0]<simTick-40))mstat.series.push([simTick,land]);
+  const miro=nat.find(n=>n.mega&&!n.zombie);if(miro){if(miro.alive)mstat.miroSeen=true;else if(mstat.miroSeen&&!mstat.miroDead){mstat.miroDead=true;if(me.alive)unlock('giant')}}
+  if(phase==='play'&&!tut){if(land>=50)unlock('world');if(navy>=5)unlock('admiral');if(jets>=6)unlock('ace');if(al>=5)unlock('diplomat');if(mstat.nukes>=10)unlock('nuke10');if(matchCaps&&me.capsTaken>=3)unlock('raider')}}
+setInterval(statTick,1000);
+// countdown until your new capital is built
+setInterval(()=>{const el=$('capTimer');if(!el)return;const me=nat[ctrlOf(P)];
+  const on=matchCaps&&me&&me.alive&&me.cap<0&&me.capLost&&(phase==='play'||phase==='over')&&!resyncing;el.hidden=!on;if(!on)return;
+  const mine=buildings.filter(x=>x.k===CAPITOL&&!x.dead&&x.o===me.id),pr=mine.find(x=>x.main),rd=mine.find(x=>ready(x)),bl=mine.find(x=>!ready(x));
+  el.innerHTML=pr?`New Country Capitol ready in <b>${Math.max(0,Math.ceil((pr.done-simTick)/10))}s</b>`:rd?'No Country Capitol · <b>right-click one of your capitals</b> to upgrade it'
+    :bl?`New capital ready in <b>${Math.max(0,Math.ceil((bl.done-simTick)/10))}s</b>, then upgrade it to Country Capitol`:'No Country Capitol · <b>build a capital</b> (Economy tab), then upgrade it'},500);
+
+const ACH=[
+  ['first','First victory','Win any match.'],
+  ['world','World eater','Hold half of all the land.'],
+  ['speed','Blitz','Win a match in under 10 minutes.'],
+  ['pacifist','Clean hands','Win without launching a single bomb or missile.'],
+  ['nuke10','Nuclear option','Launch 10 bombs or missiles in one match.'],
+  ['comeback','Comeback','Drop below 1% of the land after the first two minutes, then win.'],
+  ['survivor','Survivor','Win a zombie match against the horde.'],
+  ['horde','The horde','Win a zombie match as the player horde.'],
+  ['giant','Giant slayer','Be alive when Miroslaw falls.'],
+  ['admiral','Admiral','Have 5 warships at once.'],
+  ['ace','Ace squadron','Have 6 jets in the air at once.'],
+  ['diplomat','Diplomat','Have 5 allies at once.'],
+  ['raider','Capital raider','Capture 3 capitals in one match.'],
+  ['storm','Storm chaser','Win a match with storms on.'],
+  ['dark','In the dark','Win a match with fog of war on.'],
+  ['team','Better together','Win as part of a team (two players sharing one realm).'],
+  ['online','Crowd pleaser','Win an online match.'],
+  ['daily','Daily grind','Complete a daily challenge.'],
+  ['streak3','On a roll','Complete the daily challenge 3 days in a row.']];
+function achGet(){try{return JSON.parse(localStorage.getItem('frontwake-ach')||'{}')||{}}catch{return {}}}
+function unlock(id){if(tut)return;const a=achGet();if(a[id])return;const def=ACH.find(x=>x[0]===id);if(!def)return;a[id]=Date.now();try{localStorage.setItem('frontwake-ach',JSON.stringify(a))}catch{}
+  achQueue.push(def[1]);if(achQueue.length===1)achShow()}
+let achQueue=[];function achShow(){if(!achQueue.length)return;const t=$('achToast');$('achName').textContent=achQueue[0];t.hidden=false;t.classList.remove('in');void t.offsetWidth;t.classList.add('in');
+  setTimeout(()=>{t.hidden=true;achQueue.shift();achShow()},3200)}
+function showAchievements(){screen='ach';const a=achGet(),got=ACH.filter(x=>a[x[0]]).length;
+  showCard(`<div class="titlebar"><button type="button" class="backarrow" id="backTop" aria-label="Back to main menu"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1>Achievements</h1></div>
+  <p>${got} of ${ACH.length} unlocked.</p><div class="achbar"><i style="width:${got/ACH.length*100}%"></i></div>
+  <div class="achgrid">${ACH.map(([id,n,d])=>`<div class="ach${a[id]?' got':''}">${TROPHY}<div><b>${n}</b><small>${d}</small>${a[id]?`<em>Unlocked ${new Date(a[id]).toLocaleDateString()}</em>`:''}</div></div>`).join('')}</div>
+  <p class="note">Achievements are saved in this browser.</p>`);
+  $('backTop').onclick=showMenu}
+const TROPHY='<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="currentColor" d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V17h3v3H8v-3h3v-2.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3zm0 4H6v1a2 2 0 0 0 1 1.7zm10 0v2.7A2 2 0 0 0 18 8V7z"/></svg>';
+
+// ---- daily challenge: the same map, seed, bots and twist for everyone today ----
+const DAILY_MODS=[{id:'storms',name:'Storm season',d:'Storms sweep the map.'},{id:'fog',name:'Fog of war',d:'You only see what is near you.'},{id:'caps',name:'Capitals',d:'Capture capitals to loot their treasuries.'},
+  {id:'zombie',name:'Zombie Horde',d:'Destroy the horde before it eats the world.'},{id:'noally',name:'Lone wolf',d:'No alliances. Everyone fights alone.'},{id:'hard',name:'Iron bots',d:'The bots play on Hard.'}];
+function dailyInfo(d=new Date()){const key=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  let h=2166136261;for(const ch of 'frontwake'+key){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}h>>>=0;
+  const maps=MAPS.filter(m=>m.id!=='random'&&m.id!=='giantworld'),map=maps[h%maps.length],mod=DAILY_MODS[(h>>>7)%DAILY_MODS.length];
+  return {key,seed:h%1000000,map,mod,bots:20+((h>>>13)%21),diff:mod.id==='hard'?2:1,label:d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}}
+function dailyGet(){try{return JSON.parse(localStorage.getItem('frontwake-daily')||'{}')||{}}catch{return {}}}
+function dailyStreak(){const g=dailyGet();let n=0;const d=new Date();if(!(g[dailyInfo(d).key]||{}).best)d.setDate(d.getDate()-1);while((g[dailyInfo(d).key]||{}).best){n++;d.setDate(d.getDate()-1)}return n}
+const mmss=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
+function showDaily(){screen='daily';const di=dailyInfo(),me=dailyGet()[di.key]||{},st=dailyStreak();
+  showCard(`<div class="titlebar"><button type="button" class="backarrow" id="backTop" aria-label="Back to main menu"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1>Daily challenge</h1></div>
+  <p>${esc(di.label)}. Everyone gets the same world today. Win as fast as you can.</p>
+  <div class="dgrid"><div><small>Map</small><b>${esc(di.map.name)}</b></div><div><small>Twist</small><b>${di.mod.name}</b><em>${di.mod.d}</em></div><div><small>Rivals</small><b>${di.bots} bots · ${['Easy','Normal','Hard'][di.diff]}</b></div>
+  <div><small>Your best today</small><b>${me.best?mmss(me.best):'Not yet'}</b><em>${me.tries?`${me.tries} ${me.tries===1?'try':'tries'}`:''}</em></div><div><small>Streak</small><b>${st} ${st===1?'day':'days'}</b></div></div>
+  <button class="primary" id="dGo">Play today's challenge</button><p class="note">A new challenge starts at midnight. Your times are saved in this browser.</p>`);
+  $('backTop').onclick=showMenu;$('dGo').onclick=startDaily}
+function startDaily(){const di=dailyInfo();
+  const g=dailyGet();g[di.key]=g[di.key]||{};g[di.key].tries=(g[di.key].tries||0)+1;try{localStorage.setItem('frontwake-daily',JSON.stringify(g))}catch{}
+  // the challenge's own settings, for this match only
+  mode='solo';P=0;dailyRun=di;diff=di.diff;botCount=di.bots;realCountries=false;miroOn=false;zombieWho='bot';
+  noAlly=di.mod.id==='noally';zombieMode=di.mod.id==='zombie';fogOpt=di.mod.id==='fog';capOpt=di.mod.id==='caps';stormOpt=di.mod.id==='storms';
+  selectedMap=di.map.id;setup(di.seed,di.map.id,[{n:nick,c:myColor}],0);lastPrev={seed:di.seed,type:di.map.id};mapType=di.map.id;
+  screen='game';soloBegin();$('modeTag').textContent='DAILY · '+di.mod.name.toUpperCase()}
+function dailyFinish(won){if(!dailyRun||mode!=='solo')return '';const di=dailyRun,g=dailyGet(),me=g[di.key]=g[di.key]||{},t=Math.round(simTick/10);
+  if(di.key!==dailyInfo().key)return `<p class="note">That was yesterday's challenge, so this time isn't saved.</p>`;
+  if(!won)return `<div class="dres"><b>Daily challenge failed.</b> Try again from the main menu.</div>`;
+  const best=!me.best||t<me.best;if(best)me.best=t;me.won=true;try{localStorage.setItem('frontwake-daily',JSON.stringify(g))}catch{}
+  unlock('daily');if(dailyStreak()>=3)unlock('streak3');dailyRun=null;
+  return `<div class="dres"><b>Daily challenge complete in ${mmss(t)}.</b> ${best?'That’s your best today!':`Your best today is ${mmss(me.best)}.`}</div>`}
+
+// ---- the end-of-match card ----
+function endStats(won,how,byAlliance){statTick();const m=mstat||{};const me=nat[ctrlOf(P)];const t=Math.round(simTick/10);
+  if(won&&!tut){unlock('first');if(t<600)unlock('speed');if(!m.nukes)unlock('pacifist');if(m.lowLate<1)unlock('comeback');
+    if(how==='zombie')unlock('survivor');if(how==='horde')unlock('horde');if(matchStorms)unlock('storm');if(matchFog)unlock('dark');
+    if(nat.some(n=>n.mergedInto===me.id)||nat[P].mergedInto!==undefined)unlock('team');if(mode!=='solo')unlock('online')}
+  const cell=(k,v)=>`<div><small>${k}</small><b>${v}</b></div>`;
+  const ser=(m.series||[]).concat([[simTick,me?me.tiles/totalLand*100:0]]),mx=Math.max(1,...ser.map(x=>x[1])),T=Math.max(1,simTick);
+  const pts=ser.map(([tk,v])=>`${(tk/T*300).toFixed(1)},${(60-v/mx*56).toFixed(1)}`).join(' ');
+  const top=nat.filter(n=>n.mergedInto===undefined&&(n.alive||n.tiles)).sort((a,b)=>b.tiles-a.tiles).slice(0,5);
+  return `<div class="estats">${cell('Time',mmss(t))}${cell('Peak land',(m.peakLand||0).toFixed(1)+'%')}${cell('Peak troops',fmt(m.peakTroops||0))}${cell('Attacks',m.attacks||0)}${cell('Built',m.builds||0)}${cell('Bombs fired',m.nukes||0)}${cell('Largest air force',m.maxJets||0)}${cell('Largest navy',m.maxShips||0)}${matchCaps?cell('Capitals taken',me?me.capsTaken:0):''}</div>
+  ${ser.length>1?`<figure class="spark"><figcaption>Your land over time (peak ${Math.max(...ser.map(x=>x[1])).toFixed(1)}%)</figcaption><svg viewBox="0 0 300 62" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,60 ${pts} 300,60" fill="rgba(242,193,78,.15)" stroke="none"/><polyline points="${pts}" fill="none" stroke="#f2c14e" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></figure>`:''}
+  <ol class="standings">${top.map(n=>`<li class="${n.id===ctrlOf(P)?'me':''}"><i style="background:rgb(${n.rgb})"></i><span>${esc(n.name)}${n.alive?'':' (fallen)'}</span><b>${(n.tiles/totalLand*100).toFixed(1)}%</b></li>`).join('')}</ol>
+  ${dailyFinish(won)}`}
 if(bootSave)offerRejoin(bootSave);
 requestAnimationFrame(frame);
 })();
