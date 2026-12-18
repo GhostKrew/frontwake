@@ -400,6 +400,9 @@ label.chk:has(input:focus-visible){outline:2px solid var(--gold);outline-offset:
 .rlist li small{color:var(--muted);font-size:12px}
 .rlist li button{padding:6px 12px;font-size:13px}
 .specnote{font-size:13px;color:var(--muted)}
+#app.noui header.bar,#app.noui footer.bar,#app.noui #pboard,#app.noui #rbar,#app.noui .zoom,#app.noui #toast,#app.noui #fronts,#app.noui #achToast,#app.noui #tip,#app.noui #capTimer,#app.noui #reqs{display:none!important}
+.rbshow{position:absolute;right:14px;bottom:14px;z-index:9;padding:6px 12px;font-size:13px;opacity:.15;transition:opacity .3s}
+.rbshow:hover,.rbshow:focus-visible,#app.noui.moved .rbshow{opacity:1}
 </style>
 
 <div id="app">
@@ -426,7 +429,8 @@ label.chk:has(input:focus-visible){outline:2px solid var(--gold);outline-offset:
     <div id="rbar" class="rbar" hidden role="group" aria-label="Replay controls"><button type="button" id="rbRestart" aria-label="Back to the start">⏮</button><button type="button" id="rbPlay" class="primary">Pause</button>
       <input type="range" id="rbSeek" min="0" max="100" value="0" aria-label="Replay position"><span id="rbTime">0:00</span>
       <span class="sp"><button type="button" data-sp="1">1×</button><button type="button" data-sp="2">2×</button><button type="button" data-sp="5">5×</button><button type="button" data-sp="10">10×</button><button type="button" data-sp="25">25×</button></span>
-      <button type="button" id="rbExit">Exit</button></div>
+      <button type="button" id="rbHide" title="Hide the interface (H)">Hide UI</button><button type="button" id="rbExit">Exit</button></div>
+    <button type="button" id="rbShow" class="rbshow" hidden title="Show the interface (H or Esc)">Show UI</button>
     <div id="bmenu" class="bmenu" role="menu" aria-label="Build" hidden></div>
     <div class="zoom" role="group" aria-label="Zoom"><button id="zin" aria-label="Zoom in">+</button><span id="zlevel">1.0×</span><button id="zout" aria-label="Zoom out">−</button><button id="zfit" aria-label="Show whole map">Fit</button></div>
     <div id="toast" hidden></div>
@@ -2489,7 +2493,7 @@ function wireIdentity(){
 function showMenu(){
   if(mode!=='replay'&&!spectating&&(phase==='play'||phase==='over'))saveReplay();
   if(mode==='replay'){mode='solo';replay=null;running=false}
-  $('rbar').hidden=true;
+  $('rbar').hidden=true;$('app').classList.remove('noui');$('rbShow').hidden=true;
   endTut();clearSave();
   $('exitBtn').hidden=true;
   if(mode!=='solo')leaveOnline();
@@ -3250,6 +3254,12 @@ $('rbar').addEventListener('click',e=>{const b=e.target.closest('[data-sp]');if(
 $('rbSeek').addEventListener('change',e=>replaySeek(+e.target.value));
 $('rbRestart').onclick=()=>{if(replay){replaySeek(0);replay.paused=false}};
 $('rbExit').onclick=()=>showMenu();
+let movedT=0;
+function setNoUI(on){const a=$('app');a.classList.toggle('noui',on);$('rbShow').hidden=!on;if(on){a.classList.add('moved');clearTimeout(movedT);movedT=setTimeout(()=>a.classList.remove('moved'),2000)}else $('rbHide').focus()}
+$('rbHide').onclick=()=>setNoUI(true);$('rbShow').onclick=()=>setNoUI(false);
+addEventListener('pointermove',()=>{const a=$('app');if(!a.classList.contains('noui'))return;a.classList.add('moved');clearTimeout(movedT);movedT=setTimeout(()=>a.classList.remove('moved'),2000)});
+addEventListener('keydown',e=>{if(mode!=='replay'||e.target.closest&&e.target.closest('input,select,textarea'))return;const on=$('app').classList.contains('noui');
+  if(e.key==='h'||e.key==='H'){e.preventDefault();setNoUI(!on)}else if(e.key==='Escape'&&on){setNoUI(false)}});
 function showReplays(){screen='replays';const list=replaysGet();
   showCard(`<div class="titlebar"><button type="button" class="backarrow" id="backTop" aria-label="Back to main menu"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1>Replays</h1></div>
   <p>Your last ${list.length||'few'} matches are saved here automatically.</p>
