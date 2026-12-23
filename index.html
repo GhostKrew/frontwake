@@ -1020,10 +1020,17 @@ function setup(seedV,type,humans,bots){chatGenV=(chatGenV|0)+1; // a new match: 
 let bflag=new Uint8Array(N);
 let dmark=new Uint8Array(N);let dlist=[],qh=0,qStart=0,qEnd=0,tickAt=0;
 function touch(i){if(!dmark[i]){dmark[i]=1;dlist.push(i)}}
+// the 4 corner neighbours of a tile that count for attacking (a corner squeezed between two water tiles doesn't)
+function diagOf(i,f){const x=i%W,y=(i/W)|0;
+  for(let dy=-1;dy<=1;dy+=2){const yy=y+dy;if(yy<0||yy>=H)continue;
+    for(let dx=-1;dx<=1;dx+=2){const xx=x+dx;if(xx<0||xx>=W)continue;const n=yy*W+xx;if(land[n]&&(land[yy*W+x]||land[y*W+xx])&&f(n))return true}}return false}
 function refresh(i){const o=own[i];if(o<0){bflag[i]=0;return}let b=false;for(let k=0;k<4;k++){const n=nbs[i*4+k];if(n>=0&&land[n]&&own[n]!==o){b=true;break}}
-  const nb=b?1:0;if(bflag[i]!==nb){bflag[i]=nb;touch(i)}b?borders[o].add(i):borders[o].delete(i)}
+  const nb=b?1:0;if(bflag[i]!==nb){bflag[i]=nb;touch(i)}
+  // the drawn outline uses side neighbours only; the attack frontier also includes corner-only contacts
+  (b||diagOf(i,n=>own[n]!==o))?borders[o].add(i):borders[o].delete(i)}
 function setOwner(i,o){const old=own[i];bflag[i]=0;const x=i%W,y=(i/W)|0;if(old>=0){nat[old].sx-=x;nat[old].sy-=y;nat[old].tiles--;nat[old].coast-=isCoast[i];borders[old].delete(i)}own[i]=o;if(o>=0){nat[o].sx+=x;nat[o].sy+=y;nat[o].tiles++;nat[o].coast+=isCoast[i]}
-  touch(i);refresh(i);for(let k=0;k<4;k++){const n=nbs[i*4+k];if(n>=0)refresh(n)}}
+  touch(i);refresh(i);for(let k=0;k<4;k++){const n=nbs[i*4+k];if(n>=0)refresh(n)}
+  const x0=i%W,y0=(i/W)|0;for(let dy=-1;dy<=1;dy+=2){const yy=y0+dy;if(yy<0||yy>=H)continue;for(let dx=-1;dx<=1;dx+=2){const xx=x0+dx;if(xx>=0&&xx<W)refresh(yy*W+xx)}}}
 function claimDisc(cx,cy,r,o){for(let y=cy-r;y<=cy+r;y++)for(let x=cx-r;x<=cx+r;x++){if(x<0||y<0||x>=W||y>=H)continue;const i=y*W+x;
   if(land[i]&&own[i]<0&&((x-cx)*(x-cx))+((y-cy)*(y-cy))<=r*r)setOwner(i,o)}}
 function spawnable(i){return land[i]&&compSize[comp[i]]>=MINISLE}
@@ -1090,7 +1097,7 @@ function launch(a,t,troops,fx,fy){provoke(t,a);
     if(troops<1)return}}
   const ex=attacks.find(x=>x.a===a&&x.t===t);
   if(ex){ex.troops+=troops;ex.fx=fx;ex.fy=fy;ex.init=Math.max(ex.init,ex.troops)}else attacks.push({a,t,troops,fx,fy,init:troops})}
-function touches(a,t){for(const i of borders[a])for(let k=0;k<4;k++){const n=nbs[i*4+k];if(n>=0&&land[n]&&own[n]===t)return true}return false}
+function touches(a,t){for(const i of borders[a]){for(let k=0;k<4;k++){const n=nbs[i*4+k];if(n>=0&&land[n]&&own[n]===t)return true}if(diagOf(i,n=>own[n]===t))return true}return false}
 // ---------- merging two allied realms into one that both players control ----------
 const ctrlOf=id=>{while(id>=0&&nat[id]&&nat[id].mergedInto!==undefined)id=nat[id].mergedInto;return id};
 function mergeRealms(a,b){const A=nat[a],B=nat[b];if(!A||!B||!A.alive||!B.alive||a===b)return;
@@ -1148,8 +1155,11 @@ function stepAttack(at){
   stamp++;const cands=[];
   // mixed: does the attacker also touch someone else? If not, spread evenly instead of toward the click
   let mixed=false;
-  for(const i of borders[at.a])for(let k=0;k<4;k++){const n=nbs[i*4+k];if(n<0||!land[n])continue;if(own[n]!==at.t){if(own[n]!==at.a)mixed=true;continue}
-    if(mark[n]!==stamp){mark[n]=stamp;cnt[n]=1;cands.push(n)}else cnt[n]++}
+  for(const i of borders[at.a]){for(let k=0;k<4;k++){const n=nbs[i*4+k];if(n<0||!land[n])continue;if(own[n]!==at.t){if(own[n]!==at.a)mixed=true;continue}
+      if(mark[n]!==stamp){mark[n]=stamp;cnt[n]=1;cands.push(n)}else cnt[n]++}
+    // corners count too, as long as the corner isn't squeezed between two water tiles
+    diagOf(i,n=>{if(own[n]!==at.t){if(own[n]!==at.a)mixed=true;return false}
+      if(mark[n]!==stamp){mark[n]=stamp;cnt[n]=1;cands.push(n)}else if(cnt[n]<250)cnt[n]++;return false})}
   if(!cands.length){A.troops+=at.troops;return false}
   const dens=D?D.troops/Math.max(1,D.tiles):0, cost=D?1.6+dens*1.1:1.1;
   // the fewer troops left in this push, the slower it goes, so it eases to a stop instead of halting
@@ -1183,7 +1193,7 @@ function resizeGrid(w,h){if(w===W&&h===H)return;W=w;H=h;N=W*H;
   off.width=W;off.height=H;img=octx.createImageData(W,H);camX=W/2;camY=H/2}
 // can id push into tile's owner over land on the same landmass?
 function landReach(id,tile){const t=own[tile],c=comp[tile];
-  for(const i of borders[id])for(let k=0;k<4;k++){const n=nbs[i*4+k];if(n>=0&&land[n]&&own[n]===t&&comp[n]===c)return true}return false}
+  for(const i of borders[id]){for(let k=0;k<4;k++){const n=nbs[i*4+k];if(n>=0&&land[n]&&own[n]===t&&comp[n]===c)return true}if(diagOf(i,n=>own[n]===t&&comp[n]===c))return true}return false}
 // sea route from id's coast to the coast nearest tile: returns {path:[water...,landing]} or null
 function boatPath(id,tile){
   if(!nat[id]||nat[id].coast<=0||!land[tile])return null;
@@ -2274,7 +2284,7 @@ let earlyOrders=new Map(),askedFrom=0,askedAt=0;
 // the host has given, at top speed, until it catches up. Whatever made it drift, the replay lands on the host's exact state.
 let startArgs=null,resyncing=false,resyncs=0;
 // change this on every update: players on different versions of the game can never stay in step
-const BUILD='2026-12-22e';
+const BUILD='2026-12-23b';
 function startResync(){if(mode!=='client'||!startArgs||resyncing)return;
   if(++resyncs>4){if(!desynced){desynced=true;toast("Your map keeps drifting from the host's. Leave and rejoin if things look off.")}return}
   const keep={playOn,shownDead,phase,cx:camX,cy:camY,z:zoom};
